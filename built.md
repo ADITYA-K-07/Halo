@@ -26,7 +26,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | H-02 | Settings store | M1 | H-01 | done |
 | H-03 | Dot window: look and idle fade | M1 | H-01 | done |
 | H-04 | Dot drag and edge snap | M1 | H-02, H-03 | done |
-| H-05 | Monitor changes and topmost | M1 | H-04 | todo |
+| H-05 | Monitor changes and topmost | M1 | H-04 | done |
 | H-06 | Tray icon and single instance | M1 | H-03 | todo |
 | H-07 | Theme: tokens, fonts, icons | M2 | H-01 | todo |
 | H-08 | Wheel layout and tooltips | M2 | H-07 | todo |
@@ -555,3 +555,5 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-04: Monitor layer `Halo.Windows.Display` — `MonitorLayout.GetAll/GetPrimary/FromPoint/FromId`, `MonitorInfo` (stable `Id` from the monitor's device-interface name via `EnumDisplayDevices`, `Bounds`/`WorkArea` as `PixelRect` in physical px, `Dpi`, `Scale`, `Handle`), `PixelRect` (readonly record struct). Reuse in H-05/H-30. `DpiHelper.GetDpiForMonitorHandle(hMonitor)` is now public.
 - H-04: `Halo.Windows.Interop.WindowPlacement` — `GetBounds(hwnd)`, `Move(hwnd,x,y)` (physical px, `SetWindowPos` NOSIZE|NOZORDER|NOACTIVATE), `GetCursorPosition()`. The dot is positioned in **physical pixels**, never WPF `Left/Top`, so placement is correct across mixed-DPI monitors.
 - H-04: `DotWindow` drag — move > 4 DIP = drag, else fires `Clicked` (H-09 subscribes). On release, snaps to the nearest work-area edge, 8 DIP inside, over a 200 ms ease-out tween driven by `CompositionTarget.Rendering` (skipped when `SystemParameters.ClientAreaAnimation` is false). Snap and restore share `ComputePlacement`. Position saved immediately via `_settings.Save()` (not debounced) so restart restores reliably before a clean Quit exists; writes `DotPositions[monId]=(edge,offset)` + new `HaloSettings.ActiveDotMonitorId`. Restore runs in `OnSourceInitialized`; missing monitor → primary.
+- H-05: `Halo.Windows.Interop.ForegroundWatcher` (IDisposable) raises `ForegroundChanged` from `SetWinEventHook(EVENT_SYSTEM_FOREGROUND, OUTOFCONTEXT|SKIPOWNPROCESS)` — create on the UI thread (it owns the delegate so the GC can't collect it). Reused by H-30/H-34/H-26. `WindowPlacement.SetTopmost(hwnd)` re-asserts `HWND_TOPMOST` (NOMOVE|NOSIZE|NOACTIVATE). `App` wires the watcher to `DotWindow.ReassertTopmost()`.
+- H-05: `DotWindow` handles display changes via `SystemEvents.DisplaySettingsChanged` + an `HwndSource` hook for `WM_DISPLAYCHANGE`/`WM_DPICHANGED`, both marshalled to the UI thread → `ReconcileDisplay()`: re-places at the saved edge/offset (jump, no animation); if the dot's monitor is gone it moves to the nearest remaining monitor and updates/saves `ActiveDotMonitorId`. Hooks are removed on `Closed`.

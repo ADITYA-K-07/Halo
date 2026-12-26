@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using Halo.Core.Settings;
 using Halo.Windows.Display;
 using Halo.Windows.Dpi;
@@ -38,6 +39,7 @@ public partial class DotWindow : Window
     private readonly DispatcherTimer _idleTimer;
 
     private IntPtr _hwnd;
+    private HwndSource? _source;
 
     // Drag state.
     private bool _pointerDown;
@@ -86,7 +88,117 @@ public partial class DotWindow : Window
 
         RestorePosition();
 
+        // React to monitor layout, resolution and DPI changes (H-05). No polling.
+        _source = HwndSource.FromHwnd(_hwnd);
+        _source?.AddHook(WndProc);
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        Closed += OnClosed;
+
         _idleTimer.Start();
+    }
+
+    private void OnClosed(object? sender, EventArgs e)
+    {
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _source?.RemoveHook(WndProc);
+        StopSnapAnimation();
+    }
+
+    /// <summary>
+    /// Re-asserts the dot as topmost. Called when the foreground window changes
+    /// (H-05), in case another topmost window was placed above it.
+    /// </summary>
+    public void ReassertTopmost()
+    {
+        if (_hwnd != IntPtr.Zero)
+        {
+            WindowPlacement.SetTopmost(_hwnd);
+        }
+    }
+
+    // --- Display changes (H-05) ---
+
+    private const int WM_DISPLAYCHANGE = 0x007E;
+    private const int WM_DPICHANGED = 0x02E0;
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        // SystemEvents fires on its own thread; marshal to the UI thread.
+        Dispatcher.BeginInvoke(ReconcileDisplay);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED)
+        {
+            // Let WPF finish handling the DPI change (window resize), then reconcile.
+            Dispatcher.BeginInvoke(ReconcileDisplay);
+        }
+
+        return IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// Keeps the dot on a real monitor and at its edge after a display change. If
+    /// the monitor it was on is gone, moves it to the nearest remaining monitor.
+    /// </summary>
+    private void ReconcileDisplay()
+    {
+        if (_hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        PixelRect bounds = WindowPlacement.GetBounds(_hwnd);
+        int winW = bounds.Width;
+        int winH = bounds.Height;
+
+        HaloSettings s = _settings.Current;
+        MonitorInfo? mon = s.ActiveDotMonitorId is null ? null : MonitorLayout.FromId(s.ActiveDotMonitorId);
+
+        DotEdge edge = DotEdge.Right;
+        double offset = 0.5;
+        bool save = false;
+
+        if (mon is not null &&
+            s.ActiveDotMonitorId is not null &&
+            s.DotPositions.TryGetValue(s.ActiveDotMonitorId, out DotPosition? saved))
+        {
+            edge = saved.Edge;
+            offset = saved.Offset;
+        }
+        else
+        {
+            // The dot's monitor is gone: move it to the monitor nearest its current
+            // position (the remaining monitor), remembering it there.
+            mon = MonitorLayout.FromPoint(bounds.CenterX, bounds.CenterY) ?? MonitorLayout.GetPrimary();
+            if (mon is not null)
+            {
+                if (s.DotPositions.TryGetValue(mon.Id, out DotPosition? existing))
+                {
+                    edge = existing.Edge;
+                    offset = existing.Offset;
+                }
+
+                s.ActiveDotMonitorId = mon.Id;
+                s.DotPositions[mon.Id] = new DotPosition { Edge = edge, Offset = offset };
+                save = true;
+            }
+        }
+
+        if (mon is null)
+        {
+            return;
+        }
+
+        (int left, int top) = ComputePlacement(mon, edge, offset, winW, winH);
+        StopSnapAnimation();
+        WindowPlacement.Move(_hwnd, left, top);
+
+        if (save)
+        {
+            _settings.Save();
+        }
     }
 
     // --- Idle fade ---

@@ -11,8 +11,11 @@ namespace Halo.Windows.Interop;
 public static class WindowPlacement
 {
     private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_NOACTIVATE = 0x0010;
+
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect
@@ -54,6 +57,15 @@ public static class WindowPlacement
     public static void Move(IntPtr hwnd, int x, int y)
     {
         SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    /// <summary>
+    /// Re-asserts the window as topmost without moving, resizing or activating it.
+    /// Use when another app may have inserted a window above it.
+    /// </summary>
+    public static void SetTopmost(IntPtr hwnd)
+    {
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     /// <summary>Current cursor position in physical pixels.</summary>
