@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using Halo.App.Tray;
 using Halo.App.Windows;
 using Halo.Core.Settings;
 using Halo.Windows.Interop;
@@ -6,28 +7,55 @@ using Halo.Windows.Interop;
 namespace Halo.App;
 
 /// <summary>
-/// Application entry point. Loads settings and shows the floating dot (H-03).
-/// There is no tray icon or Quit yet (H-06), so the app runs until its process
-/// is ended.
+/// Application entry point. Enforces a single instance, loads settings, shows the
+/// floating dot, keeps it topmost, and owns the tray icon. The app only exits via
+/// the tray's Quit, so hiding or closing the dot never ends it
+/// (ShutdownMode = OnExplicitShutdown).
 /// </summary>
 public partial class App : Application
 {
+    private const string InstanceName = "Halo.SingleInstance.v1";
+
+    private SingleInstance? _single;
     private SettingsStore? _settings;
     private DotWindow? _dot;
     private ForegroundWatcher? _foreground;
+    private HaloTrayIcon? _tray;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        _single = new SingleInstance(InstanceName);
+        if (!_single.IsFirstInstance)
+        {
+            // Another Halo is already running: ask it to show its dot, then exit.
+            _single.SignalFirstInstance();
+            Shutdown();
+            return;
+        }
+
+        _single.ShowRequested += OnShowRequestedFromOtherInstance;
+        _single.StartListening();
+
         _settings = new SettingsStore();
+
         _dot = new DotWindow(_settings);
         _dot.Show();
 
-        // Re-assert the dot's topmost position whenever the foreground app changes
-        // (H-05), so another topmost window never keeps it covered.
+        // Keep the dot topmost whenever the foreground app changes (H-05).
         _foreground = new ForegroundWatcher();
         _foreground.ForegroundChanged += OnForegroundChanged;
+
+        _tray = new HaloTrayIcon();
+        _tray.ShowHideRequested += ToggleDot;
+        _tray.QuitRequested += QuitApp;
+        _tray.SetDotVisible(true);
+    }
+
+    private void OnShowRequestedFromOtherInstance()
+    {
+        Dispatcher.BeginInvoke(ShowDot);
     }
 
     private void OnForegroundChanged(object? sender, IntPtr hwnd)
@@ -35,12 +63,56 @@ public partial class App : Application
         _dot?.ReassertTopmost();
     }
 
+    private void ToggleDot()
+    {
+        if (_dot is null)
+        {
+            return;
+        }
+
+        if (_dot.IsVisible)
+        {
+            _dot.Hide();
+            _tray?.SetDotVisible(false);
+        }
+        else
+        {
+            ShowDot();
+        }
+    }
+
+    private void ShowDot()
+    {
+        if (_dot is null)
+        {
+            return;
+        }
+
+        _dot.Show();
+        _dot.ReassertTopmost();
+        _tray?.SetDotVisible(true);
+    }
+
+    private void QuitApp()
+    {
+        _settings?.Save();
+        Shutdown();
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        _tray?.Dispose();
+
         if (_foreground is not null)
         {
             _foreground.ForegroundChanged -= OnForegroundChanged;
             _foreground.Dispose();
+        }
+
+        if (_single is not null)
+        {
+            _single.ShowRequested -= OnShowRequestedFromOtherInstance;
+            _single.Dispose();
         }
 
         _settings?.Dispose();

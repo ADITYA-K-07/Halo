@@ -27,7 +27,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | H-03 | Dot window: look and idle fade | M1 | H-01 | done |
 | H-04 | Dot drag and edge snap | M1 | H-02, H-03 | done |
 | H-05 | Monitor changes and topmost | M1 | H-04 | done |
-| H-06 | Tray icon and single instance | M1 | H-03 | todo |
+| H-06 | Tray icon and single instance | M1 | H-03 | done |
 | H-07 | Theme: tokens, fonts, icons | M2 | H-01 | todo |
 | H-08 | Wheel layout and tooltips | M2 | H-07 | todo |
 | H-09 | Wheel open/close and dot-to-✕ animation | M2 | H-04, H-08 | todo |
@@ -557,3 +557,6 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-04: `DotWindow` drag — move > 4 DIP = drag, else fires `Clicked` (H-09 subscribes). On release, snaps to the nearest work-area edge, 8 DIP inside, over a 200 ms ease-out tween driven by `CompositionTarget.Rendering` (skipped when `SystemParameters.ClientAreaAnimation` is false). Snap and restore share `ComputePlacement`. Position saved immediately via `_settings.Save()` (not debounced) so restart restores reliably before a clean Quit exists; writes `DotPositions[monId]=(edge,offset)` + new `HaloSettings.ActiveDotMonitorId`. Restore runs in `OnSourceInitialized`; missing monitor → primary.
 - H-05: `Halo.Windows.Interop.ForegroundWatcher` (IDisposable) raises `ForegroundChanged` from `SetWinEventHook(EVENT_SYSTEM_FOREGROUND, OUTOFCONTEXT|SKIPOWNPROCESS)` — create on the UI thread (it owns the delegate so the GC can't collect it). Reused by H-30/H-34/H-26. `WindowPlacement.SetTopmost(hwnd)` re-asserts `HWND_TOPMOST` (NOMOVE|NOSIZE|NOACTIVATE). `App` wires the watcher to `DotWindow.ReassertTopmost()`.
 - H-05: `DotWindow` handles display changes via `SystemEvents.DisplaySettingsChanged` + an `HwndSource` hook for `WM_DISPLAYCHANGE`/`WM_DPICHANGED`, both marshalled to the UI thread → `ReconcileDisplay()`: re-places at the saved edge/offset (jump, no animation); if the dot's monitor is gone it moves to the nearest remaining monitor and updates/saves `ActiveDotMonitorId`. Hooks are removed on `Closed`.
+- H-06: `SingleInstance` (App) — named `Mutex` (ownership) + named `EventWaitHandle`. First instance `StartListening()` on a background thread; a later launch `SignalFirstInstance()` (sets the event) then `Shutdown()`s, and the first instance shows its dot on `ShowRequested`. Instance name `Halo.SingleInstance.v1`.
+- H-06: `HaloTrayIcon` (App/Tray) wraps H.NotifyIcon.Wpf `TaskbarIcon` (2.4.1), created in code with `ForceCreate()`. Menu: Show/Hide dot (header toggles via `SetDotVisible`), Settings (disabled until H-35), Quit. Icon loaded as `System.Drawing.Icon` from `Assets/halo.ico` — a 9-frame .ico generated from the dot rings; also set as `<ApplicationIcon>` and included as `<Resource>`.
+- H-06: `App.ShutdownMode = OnExplicitShutdown` — only the tray's **Quit** exits (it calls `_settings.Save()` first); hiding or closing the dot never ends the app. Tray, `ForegroundWatcher`, `SingleInstance` and the settings store are disposed in `OnExit`. **End of M1.**
