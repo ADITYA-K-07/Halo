@@ -44,6 +44,12 @@ public sealed class HaloSettings
     /// </summary>
     public Dictionary<string, DotPosition> DotPositions { get; set; } = new();
 
+    /// <summary>
+    /// The monitor id the dot was last snapped to, so startup can restore it to
+    /// the right monitor (PRD 2.1). Null before the dot has ever been moved.
+    /// </summary>
+    public string? ActiveDotMonitorId { get; set; }
+
     // --- Feature groups ---
 
     public FocusSettings Focus { get; set; } = new();

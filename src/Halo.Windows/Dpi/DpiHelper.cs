@@ -60,7 +60,11 @@ public static class DpiHelper
         return GetDpiForMonitorHandle(monitor);
     }
 
-    private static (double DpiX, double DpiY) GetDpiForMonitorHandle(IntPtr monitor)
+    /// <summary>
+    /// Effective DPI of the given monitor handle (HMONITOR). Falls back to
+    /// <see cref="DefaultDpi"/> if the handle is null or the query fails.
+    /// </summary>
+    public static (double DpiX, double DpiY) GetDpiForMonitorHandle(IntPtr monitor)
     {
         if (monitor != IntPtr.Zero &&
             GetDpiForMonitor(monitor, MonitorDpiType.Effective, out uint dpiX, out uint dpiY) == 0)

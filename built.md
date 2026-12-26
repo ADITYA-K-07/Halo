@@ -25,7 +25,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | H-01 | Solution scaffold | M1 | – | done |
 | H-02 | Settings store | M1 | H-01 | done |
 | H-03 | Dot window: look and idle fade | M1 | H-01 | done |
-| H-04 | Dot drag and edge snap | M1 | H-02, H-03 | todo |
+| H-04 | Dot drag and edge snap | M1 | H-02, H-03 | done |
 | H-05 | Monitor changes and topmost | M1 | H-04 | todo |
 | H-06 | Tray icon and single instance | M1 | H-03 | todo |
 | H-07 | Theme: tokens, fonts, icons | M2 | H-01 | todo |
@@ -552,3 +552,6 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-03: `Halo.Windows.Interop.WindowInterop.MakeNonActivatingToolWindow(hwnd)` adds `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` (x64 `*Ptr` entry points). Call from `OnSourceInitialized`. Reuse for `WheelWindow` (H-08) and any other non-activating window.
 - H-03: `Halo.App.Windows.DotWindow` (`src/Halo.App/Windows/`) — 140×140 transparent layered window with the 60 px dot centred (rings + shadow in XAML; transparent padding is click-through). Ctor takes `HaloSettings` (idle opacity/delay); idle fade = `DispatcherTimer` + 150 ms `DoubleAnimation` on `Window.Opacity`, driven by `MouseEnter`/`MouseLeave`. Geometry consts: `WindowSize 140`, `DotSize 60`, `ShadowPadding 40`, `EdgeInset 8`.
 - H-03: `App` now loads a `SettingsStore` and shows the `DotWindow` (the H-01 `Shutdown()` placeholder is gone), so the app stays running — there is still no tray/Quit, so it runs until the process is ended (H-06 adds that). Temp dot position uses `SystemParameters.WorkArea` (primary, DIPs); H-04 replaces it with the saved per-monitor snapped position via `DpiHelper`, and adds the drag + `Clicked` event the wheel uses.
+- H-04: Monitor layer `Halo.Windows.Display` — `MonitorLayout.GetAll/GetPrimary/FromPoint/FromId`, `MonitorInfo` (stable `Id` from the monitor's device-interface name via `EnumDisplayDevices`, `Bounds`/`WorkArea` as `PixelRect` in physical px, `Dpi`, `Scale`, `Handle`), `PixelRect` (readonly record struct). Reuse in H-05/H-30. `DpiHelper.GetDpiForMonitorHandle(hMonitor)` is now public.
+- H-04: `Halo.Windows.Interop.WindowPlacement` — `GetBounds(hwnd)`, `Move(hwnd,x,y)` (physical px, `SetWindowPos` NOSIZE|NOZORDER|NOACTIVATE), `GetCursorPosition()`. The dot is positioned in **physical pixels**, never WPF `Left/Top`, so placement is correct across mixed-DPI monitors.
+- H-04: `DotWindow` drag — move > 4 DIP = drag, else fires `Clicked` (H-09 subscribes). On release, snaps to the nearest work-area edge, 8 DIP inside, over a 200 ms ease-out tween driven by `CompositionTarget.Rendering` (skipped when `SystemParameters.ClientAreaAnimation` is false). Snap and restore share `ComputePlacement`. Position saved immediately via `_settings.Save()` (not debounced) so restart restores reliably before a clean Quit exists; writes `DotPositions[monId]=(edge,offset)` + new `HaloSettings.ActiveDotMonitorId`. Restore runs in `OnSourceInitialized`; missing monitor → primary.

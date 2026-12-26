@@ -19,7 +19,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         _settings = new SettingsStore();
-        _dot = new DotWindow(_settings.Current);
+        _dot = new DotWindow(_settings);
         _dot.Show();
     }
 
