@@ -22,7 +22,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 
 | Id | Title | Milestone | Depends on | Status |
 |---|---|---|---|---|
-| H-01 | Solution scaffold | M1 | – | todo |
+| H-01 | Solution scaffold | M1 | – | done |
 | H-02 | Settings store | M1 | H-01 | todo |
 | H-03 | Dot window: look and idle fade | M1 | H-01 | todo |
 | H-04 | Dot drag and edge snap | M1 | H-02, H-03 | todo |
@@ -541,4 +541,8 @@ Milestones end at H-06, H-13, H-18, H-21, H-26, H-29, H-36 and H-40. Stop for th
 
 Add one line per decision a later issue needs to know (type names, file locations, packages chosen). Newest last.
 
-- (none yet)
+- H-01: TFMs are `net10.0` for Halo.Core and Halo.Tests, `net10.0-windows` for Halo.App (WPF) and Halo.Windows. Reuse these; don't retarget.
+- H-01: Solution is a classic `Halo.sln` (the SDK defaults to `.slnx`; generated with `dotnet new sln --format sln`). Build/test/run verified on .NET SDK 10.0.405 + WindowsDesktop runtime 10.0.16. CommunityToolkit.Mvvm 8.4.2.
+- H-01: `Halo.Core.AppPaths` — `Root` (pure, no side effect), `Ensure()`, `GetFilePath(name)`; creates `%LOCALAPPDATA%\Halo` on first file use. Use this for every data path.
+- H-01: `Halo.Windows.Dpi.DpiHelper` (static) — `GetDpiForPoint`/`GetDpiForWindow` (per-monitor, fall back to 96), `ScaleFromDpi`, `PixelsToDips`, `DipsToPixels`. All pixel/DIP maths goes through here (H-04 needs it).
+- H-01: `App.xaml` has no `StartupUri`; `App.OnStartup` calls `Shutdown()` so the empty scaffold exits cleanly. H-03/H-06 must remove that `Shutdown()` call when they show the dot/tray. DPI awareness is set in `src/Halo.App/app.manifest` (PerMonitorV2).

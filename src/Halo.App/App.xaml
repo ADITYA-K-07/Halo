@@ -1,0 +1,9 @@
+﻿<Application x:Class="Halo.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Halo.App">
+    <!-- No StartupUri: the app starts with no window shown.
+         The floating dot (H-03) and tray icon (H-06) are added by later issues. -->
+    <Application.Resources>
+    </Application.Resources>
+</Application>

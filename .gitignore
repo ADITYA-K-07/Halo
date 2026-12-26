@@ -1,0 +1,40 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Build / test results
+[Dd]ebug/
+[Rr]elease/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coverlet.json
+[Cc]overage*/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+# Keep a project-local packages lock if one is ever added:
+!**/packages.lock.json
+
+# Rider / ReSharper
+_ReSharper*/
+*.DotSettings.user
+
+# OS cruft
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
