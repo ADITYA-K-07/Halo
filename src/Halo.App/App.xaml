@@ -1,0 +1,11 @@
+﻿<Application x:Class="Halo.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Halo.App"
+             ShutdownMode="OnExplicitShutdown">
+    <!-- No StartupUri: the app starts with no window shown. The dot is created in
+         code (App.OnStartup). The app only exits via the tray's Quit, so hiding or
+         closing the dot never ends it. -->
+    <Application.Resources>
+    </Application.Resources>
+</Application>
