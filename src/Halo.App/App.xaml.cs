@@ -57,6 +57,8 @@ public partial class App : Application
             shotWheel.ViewModel.ActiveTool = WheelTool.Focus;   // show one selected slot
             shotWheel.Loaded += (_, _) =>
             {
+                shotWheel.DebugForceTooltip("Focus");           // show one tooltip
+                shotWheel.UpdateLayout();
                 shotWheel.RenderToPng(path);
                 shotWheel.Close();
                 Shutdown();

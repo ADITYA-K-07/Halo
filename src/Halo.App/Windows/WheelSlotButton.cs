@@ -47,4 +47,14 @@ public class WheelSlotButton : Button
         get => (bool)GetValue(IsSelectedProperty);
         set => SetValue(IsSelectedProperty, value);
     }
+
+    /// <summary>Debug only: force the tooltip visible (used by --wheel-shot).</summary>
+    public static readonly DependencyProperty ShowTipProperty = DependencyProperty.Register(
+        nameof(ShowTip), typeof(bool), typeof(WheelSlotButton), new PropertyMetadata(false));
+
+    public bool ShowTip
+    {
+        get => (bool)GetValue(ShowTipProperty);
+        set => SetValue(ShowTipProperty, value);
+    }
 }

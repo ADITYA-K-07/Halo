@@ -24,14 +24,17 @@ namespace Halo.App.Windows;
 /// </summary>
 public partial class WheelWindow : Window
 {
-    // The wheel is drawn at 80% of the PRD 3 sizes (owner asked for a smaller
-    // wheel). Window 400, plate 312, slot 72, radius ~110, icons 34/27.
-    private const double Center = 200;      // half of the 400 px window
-    private const double Radius = 110;       // wheel centre -> slot centre
-    private const double SlotSize = 72;      // slot diameter
+    // The wheel is built at the PRD 3 base sizes and shrunk by a single Scale
+    // (owner asked for a smaller wheel). Change Scale to resize the whole wheel.
+    private const double Scale = 0.65;
+    private const double BaseWindow = 480;  // base window / canvas size
+
+    private const double Center = 240;      // half of the base canvas
+    private const double Radius = 137;       // wheel centre -> slot centre (base)
+    private const double SlotSize = 90;      // slot diameter (base)
     private const double SlotHalf = SlotSize / 2;
-    private const double IconTool = 34;      // tool-slot icon size
-    private const double IconShortcut = 27;  // "+" shortcut-slot icon size
+    private const double IconTool = 42;      // tool-slot icon size (base)
+    private const double IconShortcut = 34;  // "+" shortcut-slot icon size (base)
 
     // Clockwise from the top. IsShortcut slots are the three "+" slots (H-33).
     private static readonly (string Label, string IconKey, WheelTool Tool, bool IsShortcut)[] SlotDefs =
@@ -53,6 +56,12 @@ public partial class WheelWindow : Window
     {
         InitializeComponent();
 
+        // Shrink the whole wheel by Scale and size the window to match.
+        Width = BaseWindow * Scale;
+        Height = BaseWindow * Scale;
+        RootScale.ScaleX = Scale;
+        RootScale.ScaleY = Scale;
+
         _vm = new WheelViewModel();
         _vm.CloseRequested += (_, _) => Close();
         DataContext = _vm;
@@ -63,20 +72,37 @@ public partial class WheelWindow : Window
     /// <summary>The wheel's view model, for later wiring (H-09, H-12).</summary>
     public WheelViewModel ViewModel => _vm;
 
+    /// <summary>Debug only: force a slot's tooltip visible (used by --wheel-shot).</summary>
+    public void DebugForceTooltip(string label)
+    {
+        foreach (var child in Root.Children)
+        {
+            if (child is WheelSlotButton slot && slot.Label == label)
+            {
+                slot.ShowTip = true;
+                return;
+            }
+        }
+    }
+
     /// <summary>
     /// Debug helper: composite the wheel over navy and save it as a PNG, so the
     /// layout can be verified without a screen capture. Call after layout.
     /// </summary>
     public void RenderToPng(string path)
     {
-        var rtb = new RenderTargetBitmap(400, 400, 96, 96, PixelFormats.Pbgra32);
+        var size = (int)Math.Ceiling(BaseWindow * Scale);
+        var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())
         {
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x16, 0x1C, 0x38)), null,
-                new Rect(0, 0, 400, 400));
-            dc.DrawRectangle(new VisualBrush(Root) { Stretch = Stretch.None }, null,
-                new Rect(0, 0, 400, 400));
+            // Split backdrop (white left, dark right) to check the plate reads on
+            // both light and dark backgrounds.
+            dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, size / 2.0, size));
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E)), null,
+                new Rect(size / 2.0, 0, size / 2.0, size));
+            dc.DrawRectangle(new VisualBrush(Root) { Stretch = Stretch.Uniform }, null,
+                new Rect(0, 0, size, size));
         }
 
         rtb.Render(dv);
