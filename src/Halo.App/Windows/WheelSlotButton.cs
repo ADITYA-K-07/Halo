@@ -1,0 +1,50 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Halo.App.Windows;
+
+/// <summary>
+/// One wheel slot (PRD 2.2 / 3): a round 90 px button showing an icon, with a
+/// tooltip above it on hover or keyboard focus, a hover/focus highlight, and a
+/// selected state (white fill, ink icon). The visual is defined by the
+/// <see cref="WheelSlotButton"/> style in WheelWindow.xaml.
+/// </summary>
+public class WheelSlotButton : Button
+{
+    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
+        nameof(Icon), typeof(Geometry), typeof(WheelSlotButton));
+
+    public Geometry? Icon
+    {
+        get => (Geometry?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
+        nameof(Label), typeof(string), typeof(WheelSlotButton), new PropertyMetadata(string.Empty));
+
+    public string Label
+    {
+        get => (string)GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    public static readonly DependencyProperty IconSizeProperty = DependencyProperty.Register(
+        nameof(IconSize), typeof(double), typeof(WheelSlotButton), new PropertyMetadata(42.0));
+
+    public double IconSize
+    {
+        get => (double)GetValue(IconSizeProperty);
+        set => SetValue(IconSizeProperty, value);
+    }
+
+    public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register(
+        nameof(IsSelected), typeof(bool), typeof(WheelSlotButton), new PropertyMetadata(false));
+
+    public bool IsSelected
+    {
+        get => (bool)GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
+}

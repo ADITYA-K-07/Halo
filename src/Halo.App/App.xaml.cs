@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using Halo.App.Tray;
+using Halo.App.ViewModels;
 using Halo.App.Windows;
 using Halo.Core.Settings;
 using Halo.Windows.Interop;
@@ -42,6 +43,39 @@ public partial class App : Application
             var gallery = new GalleryWindow();
             gallery.Closed += (_, _) => Shutdown();
             gallery.Show();
+            return;
+        }
+
+        // Debug: --wheel-shot <path> renders the wheel to a PNG offscreen (for
+        // verifying the layout without a screen capture), then exits.
+        var shotIndex = Array.FindIndex(e.Args,
+            a => string.Equals(a, "--wheel-shot", StringComparison.OrdinalIgnoreCase));
+        if (shotIndex >= 0 && shotIndex + 1 < e.Args.Length)
+        {
+            var path = e.Args[shotIndex + 1];
+            var shotWheel = new WheelWindow { Left = -10000, Top = -10000 };
+            shotWheel.ViewModel.ActiveTool = WheelTool.Focus;   // show one selected slot
+            shotWheel.Loaded += (_, _) =>
+            {
+                shotWheel.RenderToPng(path);
+                shotWheel.Close();
+                Shutdown();
+            };
+            shotWheel.Show();
+            return;
+        }
+
+        // Debug: --wheel shows the wheel on its own, centred on the primary
+        // monitor, so the H-08 layout and tooltips can be checked. H-09 replaces
+        // this with opening the wheel from the dot. Closing it exits the app.
+        if (e.Args.Any(a => string.Equals(a, "--wheel", StringComparison.OrdinalIgnoreCase)))
+        {
+            var wheel = new WheelWindow();
+            var area = SystemParameters.WorkArea;
+            wheel.Left = area.Left + ((area.Width - wheel.Width) / 2);
+            wheel.Top = area.Top + ((area.Height - wheel.Height) / 2);
+            wheel.Closed += (_, _) => Shutdown();
+            wheel.Show();
             return;
         }
 
