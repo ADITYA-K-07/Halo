@@ -23,7 +23,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | Id | Title | Milestone | Depends on | Status |
 |---|---|---|---|---|
 | H-01 | Solution scaffold | M1 | – | done |
-| H-02 | Settings store | M1 | H-01 | todo |
+| H-02 | Settings store | M1 | H-01 | done |
 | H-03 | Dot window: look and idle fade | M1 | H-01 | todo |
 | H-04 | Dot drag and edge snap | M1 | H-02, H-03 | todo |
 | H-05 | Monitor changes and topmost | M1 | H-04 | todo |
@@ -546,3 +546,6 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-01: `Halo.Core.AppPaths` — `Root` (pure, no side effect), `Ensure()`, `GetFilePath(name)`; creates `%LOCALAPPDATA%\Halo` on first file use. Use this for every data path.
 - H-01: `Halo.Windows.Dpi.DpiHelper` (static) — `GetDpiForPoint`/`GetDpiForWindow` (per-monitor, fall back to 96), `ScaleFromDpi`, `PixelsToDips`, `DipsToPixels`. All pixel/DIP maths goes through here (H-04 needs it).
 - H-01: `App.xaml` has no `StartupUri`; `App.OnStartup` calls `Shutdown()` so the empty scaffold exits cleanly. H-03/H-06 must remove that `Shutdown()` call when they show the dot/tray. DPI awareness is set in `src/Halo.App/app.manifest` (PerMonitorV2).
+- H-02: Settings live in namespace `Halo.Core.Settings`. `HaloSettings` (POCO graph) + nested `FocusSettings`, `ClipboardSettings`, `SoundSettings`, `SoundMix`, `DotPosition` (`DotEdge` enum + `Offset` fraction), `ShortcutAction` (`Kind` + `Data`). `DotPositions` is a `Dictionary<string monitorId, DotPosition>` — H-04 writes it. Reuse these types.
+- H-02: `SettingsStore(filePath? , debounceInterval?)` — `Current` (mutate it), `Load()`, `Save()`, `Save(settings)`, `RequestSave()` (debounced, 500 ms default), `Dispose()` flushes a pending save. Atomic write (temp + `File.Replace`/`Move`); missing/empty/corrupt → defaults, corrupt file moved to `settings.corrupt-<utc-timestamp>.json`; never throws on load. Default path is `AppPaths.GetFilePath("settings.json")`.
+- H-02: JSON via System.Text.Json, indented, enums as strings (`JsonStringEnumConverter`), unknown members ignored by default. Placeholders to extend, not replace: `ShortcutAction` (H-32), `SoundMix` (H-29). `SoundSettings.SceneLevels` is an empty dict by default — per-layer Appendix A defaults belong to the mixer (H-27), keyed `"Scene/Layer"`.
