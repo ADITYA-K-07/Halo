@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:win="clr-namespace:Halo.App.Windows"
-        Width="480" Height="480"
+        Width="400" Height="400"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -19,11 +19,12 @@
         <SolidColorBrush x:Key="SlotHoverBrush" Color="#26FFFFFF" />
         <win:ToolSelectedConverter x:Key="ToolSelected" />
 
-        <!-- One wheel slot: round plate, centred icon, tooltip above, states. -->
+        <!-- One wheel slot: round plate, centred icon, tooltip above, states.
+             Width/Height and IconSize come from each button (set in code), so the
+             whole wheel scales from one place. The icon is drawn in a fixed 24x24
+             frame (Stretch=None) so every icon shares one coordinate space and
+             sits at the same optical centre. CornerRadius 999 clamps to a circle. -->
         <Style TargetType="{x:Type win:WheelSlotButton}">
-            <Setter Property="Width" Value="90" />
-            <Setter Property="Height" Value="90" />
-            <Setter Property="IconSize" Value="42" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Background" Value="{StaticResource SlotFillBrush}" />
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
@@ -32,18 +33,22 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type win:WheelSlotButton}">
                         <Grid>
-                            <Border x:Name="Slot" Width="90" Height="90" CornerRadius="45"
+                            <Border x:Name="Slot"
+                                    Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"
+                                    CornerRadius="999"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{StaticResource SlotBorderBrush}" BorderThickness="1" />
-                            <Border x:Name="FocusRing" Width="90" Height="90" CornerRadius="45"
+                            <Border x:Name="FocusRing"
+                                    Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"
+                                    CornerRadius="999"
                                     BorderBrush="{StaticResource AccentBrush}" BorderThickness="2"
                                     Visibility="Collapsed" />
                             <Viewbox Width="{TemplateBinding IconSize}" Height="{TemplateBinding IconSize}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Path x:Name="Icon" Data="{TemplateBinding Icon}"
-                                      Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round" />
+                                <Path x:Name="Icon" Width="24" Height="24" Stretch="None"
+                                      Data="{TemplateBinding Icon}" Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="1.6" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                             </Viewbox>
                             <!-- Tooltip above the slot (PRD 5 tooltip style). -->
                             <Border x:Name="Tip" VerticalAlignment="Top" HorizontalAlignment="Center"
@@ -52,7 +57,7 @@
                                     BorderBrush="{StaticResource TooltipBorderBrush}" BorderThickness="1"
                                     CornerRadius="10" Padding="12,6">
                                 <Border.RenderTransform>
-                                    <TranslateTransform Y="-40" />
+                                    <TranslateTransform Y="-36" />
                                 </Border.RenderTransform>
                                 <TextBlock Text="{TemplateBinding Label}" Foreground="{StaticResource TextBrush}"
                                            FontFamily="{StaticResource BodyFont}" FontWeight="SemiBold"
@@ -82,27 +87,28 @@
         </Style>
     </Window.Resources>
 
-    <!-- 480 px window; the 390 px plate is centred, slots are placed radially in
+    <!-- 400 px window; the 312 px plate is centred, slots are placed radially in
          code-behind, and the centre ✕ sits at the middle. -->
-    <Canvas x:Name="Root" Width="480" Height="480">
-        <Ellipse Width="390" Height="390" Canvas.Left="45" Canvas.Top="45"
+    <Canvas x:Name="Root" Width="400" Height="400">
+        <Ellipse Width="312" Height="312" Canvas.Left="44" Canvas.Top="44"
                  Fill="{StaticResource WheelPlateBrush}">
             <Ellipse.Effect>
-                <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="16"
+                <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="14"
                                   Direction="270" Opacity="0.5" />
             </Ellipse.Effect>
         </Ellipse>
 
-        <!-- Centre close: bare white ✕, no circle (PRD 2.2). -->
-        <Button x:Name="CloseButton" Width="64" Height="64" Canvas.Left="208" Canvas.Top="208"
+        <!-- Centre close: bare white ✕, no circle (PRD 2.2), in a 24x24 frame. -->
+        <Button x:Name="CloseButton" Width="52" Height="52" Canvas.Left="174" Canvas.Top="174"
                 Panel.ZIndex="5" Background="Transparent" Cursor="Hand"
                 AutomationProperties.Name="Close" Command="{Binding CloseCommand}">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
-                        <Viewbox Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconClose}" Stroke="{StaticResource TextBrush}"
-                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <Viewbox Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Width="24" Height="24" Stretch="None" Data="{StaticResource IconClose}"
+                                  Stroke="{StaticResource TextBrush}" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                         </Viewbox>
                     </Grid>
                 </ControlTemplate>

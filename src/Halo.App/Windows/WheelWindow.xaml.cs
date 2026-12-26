@@ -24,9 +24,14 @@ namespace Halo.App.Windows;
 /// </summary>
 public partial class WheelWindow : Window
 {
-    private const double Center = 240;   // half of the 480 px window
-    private const double Radius = 137;    // PRD 3: wheel centre -> slot centre
-    private const double SlotHalf = 45;   // half of the 90 px slot
+    // The wheel is drawn at 80% of the PRD 3 sizes (owner asked for a smaller
+    // wheel). Window 400, plate 312, slot 72, radius ~110, icons 34/27.
+    private const double Center = 200;      // half of the 400 px window
+    private const double Radius = 110;       // wheel centre -> slot centre
+    private const double SlotSize = 72;      // slot diameter
+    private const double SlotHalf = SlotSize / 2;
+    private const double IconTool = 34;      // tool-slot icon size
+    private const double IconShortcut = 27;  // "+" shortcut-slot icon size
 
     // Clockwise from the top. IsShortcut slots are the three "+" slots (H-33).
     private static readonly (string Label, string IconKey, WheelTool Tool, bool IsShortcut)[] SlotDefs =
@@ -64,14 +69,14 @@ public partial class WheelWindow : Window
     /// </summary>
     public void RenderToPng(string path)
     {
-        var rtb = new RenderTargetBitmap(480, 480, 96, 96, PixelFormats.Pbgra32);
+        var rtb = new RenderTargetBitmap(400, 400, 96, 96, PixelFormats.Pbgra32);
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())
         {
             dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x16, 0x1C, 0x38)), null,
-                new Rect(0, 0, 480, 480));
+                new Rect(0, 0, 400, 400));
             dc.DrawRectangle(new VisualBrush(Root) { Stretch = Stretch.None }, null,
-                new Rect(0, 0, 480, 480));
+                new Rect(0, 0, 400, 400));
         }
 
         rtb.Render(dv);
@@ -103,7 +108,9 @@ public partial class WheelWindow : Window
             {
                 Icon = (Geometry)FindResource(iconKey),
                 Label = label,
-                IconSize = isShortcut ? 34 : 42,
+                Width = SlotSize,
+                Height = SlotSize,
+                IconSize = isShortcut ? IconShortcut : IconTool,
             };
 
             if (isShortcut)
