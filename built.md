@@ -24,7 +24,7 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 |---|---|---|---|---|
 | H-01 | Solution scaffold | M1 | – | done |
 | H-02 | Settings store | M1 | H-01 | done |
-| H-03 | Dot window: look and idle fade | M1 | H-01 | todo |
+| H-03 | Dot window: look and idle fade | M1 | H-01 | done |
 | H-04 | Dot drag and edge snap | M1 | H-02, H-03 | todo |
 | H-05 | Monitor changes and topmost | M1 | H-04 | todo |
 | H-06 | Tray icon and single instance | M1 | H-03 | todo |
@@ -549,3 +549,6 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-02: Settings live in namespace `Halo.Core.Settings`. `HaloSettings` (POCO graph) + nested `FocusSettings`, `ClipboardSettings`, `SoundSettings`, `SoundMix`, `DotPosition` (`DotEdge` enum + `Offset` fraction), `ShortcutAction` (`Kind` + `Data`). `DotPositions` is a `Dictionary<string monitorId, DotPosition>` — H-04 writes it. Reuse these types.
 - H-02: `SettingsStore(filePath? , debounceInterval?)` — `Current` (mutate it), `Load()`, `Save()`, `Save(settings)`, `RequestSave()` (debounced, 500 ms default), `Dispose()` flushes a pending save. Atomic write (temp + `File.Replace`/`Move`); missing/empty/corrupt → defaults, corrupt file moved to `settings.corrupt-<utc-timestamp>.json`; never throws on load. Default path is `AppPaths.GetFilePath("settings.json")`.
 - H-02: JSON via System.Text.Json, indented, enums as strings (`JsonStringEnumConverter`), unknown members ignored by default. Placeholders to extend, not replace: `ShortcutAction` (H-32), `SoundMix` (H-29). `SoundSettings.SceneLevels` is an empty dict by default — per-layer Appendix A defaults belong to the mixer (H-27), keyed `"Scene/Layer"`.
+- H-03: `Halo.Windows.Interop.WindowInterop.MakeNonActivatingToolWindow(hwnd)` adds `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` (x64 `*Ptr` entry points). Call from `OnSourceInitialized`. Reuse for `WheelWindow` (H-08) and any other non-activating window.
+- H-03: `Halo.App.Windows.DotWindow` (`src/Halo.App/Windows/`) — 140×140 transparent layered window with the 60 px dot centred (rings + shadow in XAML; transparent padding is click-through). Ctor takes `HaloSettings` (idle opacity/delay); idle fade = `DispatcherTimer` + 150 ms `DoubleAnimation` on `Window.Opacity`, driven by `MouseEnter`/`MouseLeave`. Geometry consts: `WindowSize 140`, `DotSize 60`, `ShadowPadding 40`, `EdgeInset 8`.
+- H-03: `App` now loads a `SettingsStore` and shows the `DotWindow` (the H-01 `Shutdown()` placeholder is gone), so the app stays running — there is still no tray/Quit, so it runs until the process is ended (H-06 adds that). Temp dot position uses `SystemParameters.WorkArea` (primary, DIPs); H-04 replaces it with the saved per-monitor snapped position via `DpiHelper`, and adds the drag + `Clicked` event the wheel uses.
