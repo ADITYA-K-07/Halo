@@ -7,5 +7,13 @@
          code (App.OnStartup). The app only exits via the tray's Quit, so hiding or
          closing the dot never ends it. -->
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Styles.xaml merges Tokens.xaml, so colours, fonts and sizes
+                     are available app-wide through it. -->
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -1,0 +1,119 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ========================================================================
+         Halo theme tokens (PRD section 5).
+         Colours are stored as #AARRGGBB. Alpha from the PRD's rgba values:
+         .06=0F .08=14 .09=17 .10=1A .14=24 .16=29 .18=2E .20=33 .22=38
+         .25=40 .35=59 .62=9E .94=F0
+         ======================================================================== -->
+
+    <!-- Fonts (bundled, SIL OFL; see CREDITS.md). Weight is chosen via FontWeight. -->
+    <FontFamily x:Key="HeadingFont">/Assets/Fonts/#Cormorant Garamond</FontFamily>
+    <FontFamily x:Key="BodyFont">/Assets/Fonts/#Manrope</FontFamily>
+
+    <!-- Core colours -->
+    <SolidColorBrush x:Key="NavyBrush" Color="#FF161C38" />
+    <SolidColorBrush x:Key="InkBrush" Color="#FF141A33" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF9FD0FF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#FFC3C8E4" />
+
+    <!-- Wheel plate (over blur; H-13 adds the capture) -->
+    <SolidColorBrush x:Key="WheelPlateBrush" Color="#9E121730" />
+
+    <!-- Slots -->
+    <SolidColorBrush x:Key="SlotFillBrush" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="SlotBorderBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="SlotSelectedFillBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="SlotSelectedIconBrush" Color="#FF141A33" />
+
+    <!-- Panel glass -->
+    <LinearGradientBrush x:Key="PanelGlassBrush" StartPoint="0.15,0" EndPoint="0.85,1">
+        <GradientStop Offset="0" Color="#29FFFFFF" />
+        <GradientStop Offset="1" Color="#0FFFFFFF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PanelBorderBrush" Color="#38FFFFFF" />
+    <SolidColorBrush x:Key="PanelHighlightBrush" Color="#40FFFFFF" />
+    <Color x:Key="PanelShadowColor">#050816</Color>
+    <!-- Fallback when background capture fails (H-13): solid navy at 92%. -->
+    <SolidColorBrush x:Key="GlassFallbackBrush" Color="#EB161C38" />
+
+    <!-- Tooltip -->
+    <SolidColorBrush x:Key="TooltipBackBrush" Color="#F00A0E22" />
+    <SolidColorBrush x:Key="TooltipBorderBrush" Color="#38FFFFFF" />
+
+    <!-- Pill -->
+    <SolidColorBrush x:Key="PillBackBrush" Color="#299FD0FF" />
+    <SolidColorBrush x:Key="PillTextBrush" Color="#FFCFE6FF" />
+    <SolidColorBrush x:Key="PillBorderBrush" Color="#599FD0FF" />
+
+    <!-- Field -->
+    <SolidColorBrush x:Key="FieldBackBrush" Color="#590A0E22" />
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#38FFFFFF" />
+
+    <!-- Chip -->
+    <SolidColorBrush x:Key="ChipBackBrush" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ChipBorderBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="ChipSelectedBackBrush" Color="#FF9FD0FF" />
+    <SolidColorBrush x:Key="ChipSelectedTextBrush" Color="#FF141A33" />
+
+    <!-- Row -->
+    <SolidColorBrush x:Key="RowBackBrush" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="RowBorderBrush" Color="#1AFFFFFF" />
+
+    <!-- Secondary button outline -->
+    <SolidColorBrush x:Key="OutlineBorderBrush" Color="#4DFFFFFF" />
+
+    <!-- Clipboard type tiles (Link / Text / Code) -->
+    <SolidColorBrush x:Key="TileLinkBrush" Color="#FF8CC4FF" />
+    <SolidColorBrush x:Key="TileLinkTintBrush" Color="#336CB4FF" />
+    <SolidColorBrush x:Key="TileTextBrush" Color="#FFC4B0FF" />
+    <SolidColorBrush x:Key="TileTextTintBrush" Color="#38A78BFA" />
+    <SolidColorBrush x:Key="TileCodeBrush" Color="#FF7FF0BD" />
+    <SolidColorBrush x:Key="TileCodeTintBrush" Color="#2E5EE6A8" />
+
+    <!-- Sound layer colours, in order (PRD 4.4 / Appendix A) -->
+    <SolidColorBrush x:Key="Layer1Brush" Color="#FFC4B0FF" />
+    <SolidColorBrush x:Key="Layer2Brush" Color="#FF7FF0BD" />
+    <SolidColorBrush x:Key="Layer3Brush" Color="#FF8CC4FF" />
+    <SolidColorBrush x:Key="Layer4Brush" Color="#FFFFB3D6" />
+
+    <!-- Wellbeing rank colours (top four + others) -->
+    <SolidColorBrush x:Key="Rank1Brush" Color="#FF6CB4FF" />
+    <SolidColorBrush x:Key="Rank2Brush" Color="#FFA78BFA" />
+    <SolidColorBrush x:Key="Rank3Brush" Color="#FF5EE6A8" />
+    <SolidColorBrush x:Key="Rank4Brush" Color="#FFF49AC8" />
+    <SolidColorBrush x:Key="RankOtherBrush" Color="#FFAAB2D0" />
+
+    <!-- Focus ring -->
+    <SolidColorBrush x:Key="FocusRingBrush" Color="#FF9FD0FF" />
+    <SolidColorBrush x:Key="FocusRingTrackBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="FocusInnerBrush" Color="#FF2C3157" />
+
+    <!-- To-do progress gradient (#6CB4FF -> #5EE6A8) -->
+    <LinearGradientBrush x:Key="ProgressGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#FF6CB4FF" />
+        <GradientStop Offset="1" Color="#FF5EE6A8" />
+    </LinearGradientBrush>
+
+    <!-- Sizes (PRD 5 "Panel sizes", already multiplied by 1.12) -->
+    <sys:Double x:Key="PanelWidth">426</sys:Double>
+    <sys:Double x:Key="PanelHeight">511</sys:Double>
+    <sys:Double x:Key="PanelRadius">34</sys:Double>
+    <sys:Double x:Key="PanelPadding">31</sys:Double>
+    <sys:Double x:Key="SectionGap">16</sys:Double>
+    <sys:Double x:Key="HeadingSize">40</sys:Double>
+    <sys:Double x:Key="BodySize">14.5</sys:Double>
+    <sys:Double x:Key="MetaSize">12.3</sys:Double>
+    <sys:Double x:Key="RowHeight">56</sys:Double>
+    <sys:Double x:Key="InputHeight">47</sys:Double>
+
+    <!-- Wheel sizes (PRD 3) -->
+    <sys:Double x:Key="WheelPlateDiameter">390</sys:Double>
+    <sys:Double x:Key="SlotDiameter">90</sys:Double>
+    <sys:Double x:Key="SlotRadius">137</sys:Double>
+    <sys:Double x:Key="WheelIconSize">42</sys:Double>
+
+</ResourceDictionary>

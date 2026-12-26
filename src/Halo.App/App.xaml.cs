@@ -26,6 +26,25 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Debug: --gallery shows the theme gallery (every token, font, icon and
+        // control style) and nothing else. Closing it exits the app.
+        if (e.Args.Any(a => string.Equals(a, "--gallery", StringComparison.OrdinalIgnoreCase)))
+        {
+            // Diagnostic: list the font families WPF resolves from the embedded
+            // resources, so a wrong family name (which falls back silently) is
+            // caught. Expect "Cormorant Garamond" and "Manrope".
+            foreach (var fam in System.Windows.Media.Fonts.GetFontFamilies(
+                         new Uri("pack://application:,,,/"), "./Assets/Fonts/"))
+            {
+                Console.WriteLine($"[font] {fam.Source}");
+            }
+
+            var gallery = new GalleryWindow();
+            gallery.Closed += (_, _) => Shutdown();
+            gallery.Show();
+            return;
+        }
+
         _single = new SingleInstance(InstanceName);
         if (!_single.IsFirstInstance)
         {
