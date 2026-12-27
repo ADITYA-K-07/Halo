@@ -120,8 +120,10 @@ public partial class App : Application
         _database.Initialize();
 
         // Focus timer runs for the life of the app, independent of any panel
-        // (H-16). H-18 binds the panel, dot arc, notification and chime to it.
-        _focus = new FocusService(_settings.Current);
+        // (H-16). Completed/reset Work sessions persist via the repository (H-17);
+        // H-18 binds the panel, dot arc, notification and chime to it.
+        var focusSessions = new FocusSessionRepository(_database.Factory, Halo.Core.Time.SystemClock.Instance);
+        _focus = new FocusService(_settings.Current, focusSessions);
 
         _dot = new DotWindow(_settings);
         _dot.Show();

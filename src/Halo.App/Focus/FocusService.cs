@@ -24,16 +24,18 @@ public sealed class FocusService : IDisposable
 {
     private readonly DispatcherTimer _driver;
     private readonly SessionMonitor _session;
+    private readonly IFocusSessionRepository? _sessions;
 
     /// <summary>Creates the service over the live focus settings and the system clock.</summary>
-    public FocusService(HaloSettings settings)
-        : this(new SettingsFocusDurations(settings.Focus), SystemClock.Instance)
+    public FocusService(HaloSettings settings, IFocusSessionRepository? sessions = null)
+        : this(new SettingsFocusDurations(settings.Focus), SystemClock.Instance, sessions)
     {
     }
 
     /// <summary>Creates the service over explicit durations and clock (for the debug trigger).</summary>
-    public FocusService(IFocusDurations durations, IClock clock)
+    public FocusService(IFocusDurations durations, IClock clock, IFocusSessionRepository? sessions = null)
     {
+        _sessions = sessions;
         Timer = new FocusTimer(durations, clock);
 
         _driver = new DispatcherTimer(DispatcherPriority.Normal)
@@ -42,6 +44,7 @@ public sealed class FocusService : IDisposable
         };
         _driver.Tick += (_, _) => Timer.Tick();
         Timer.StateChanged += OnStateChanged;
+        Timer.PhaseCompleted += OnPhaseCompleted;
 
         _session = new SessionMonitor();
         _session.Suspending += OnSuspendOrLock;
@@ -52,6 +55,21 @@ public sealed class FocusService : IDisposable
 
     /// <summary>The timer. H-18 binds the panel to it and calls Start/Pause/Resume/Reset.</summary>
     public FocusTimer Timer { get; }
+
+    /// <summary>Focused seconds today (local date), or 0 when persistence is off.</summary>
+    public int FocusedSecondsToday() => _sessions?.FocusedSecondsToday() ?? 0;
+
+    /// <summary>Focused seconds this week (Monday start, local), or 0 when persistence is off.</summary>
+    public int FocusedSecondsThisWeek() => _sessions?.FocusedSecondsThisWeek() ?? 0;
+
+    private void OnPhaseCompleted(object? sender, PhaseCompletedEventArgs e)
+    {
+        // Only Work phases are recorded (PRD 4.1/H-17), completed or reset early.
+        if (e.Phase == TimerPhase.Work)
+        {
+            _sessions?.Add(e.StartedAtUtc, e.SecondsFocused, e.Completed);
+        }
+    }
 
     private void OnStateChanged(object? sender, EventArgs e)
     {
@@ -77,6 +95,7 @@ public sealed class FocusService : IDisposable
     {
         _driver.Stop();
         Timer.StateChanged -= OnStateChanged;
+        Timer.PhaseCompleted -= OnPhaseCompleted;
         _session.Suspending -= OnSuspendOrLock;
         _session.Locked -= OnSuspendOrLock;
         _session.Resumed -= OnResumeOrUnlock;

@@ -105,6 +105,26 @@ public sealed class FocusTimerTests
     }
 
     [Fact]
+    public void PhaseCompleted_ReportsPhaseStart_UnaffectedByPauses()
+    {
+        var t = New();
+        DateTime start = _clock.UtcNow;
+        PhaseCompletedEventArgs? completed = null;
+        t.PhaseCompleted += (_, e) => completed = e;
+
+        t.Start();
+        _clock.Advance(TimeSpan.FromSeconds(600));
+        t.Pause();
+        _clock.Advance(TimeSpan.FromMinutes(10)); // paused: must not shift the start
+        t.Resume();
+        _clock.Advance(TimeSpan.FromSeconds(900));
+        t.Tick();
+
+        Assert.NotNull(completed);
+        Assert.Equal(start, completed!.StartedAtUtc);
+    }
+
+    [Fact]
     public void BreakCompletes_ReturnsToIdleWork()
     {
         var t = New();

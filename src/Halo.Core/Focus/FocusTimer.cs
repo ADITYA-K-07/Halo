@@ -19,6 +19,7 @@ public sealed class FocusTimer
     private readonly IClock _clock;
 
     private DateTime _runStartUtc;       // when the current running segment began
+    private DateTime _phaseStartUtc;     // when the current phase first began (ignores later pauses)
     private TimeSpan _accumulated;       // elapsed in this phase before the current segment
 
     public FocusTimer(IFocusDurations durations, IClock clock)
@@ -85,6 +86,7 @@ public sealed class FocusTimer
 
         _accumulated = TimeSpan.Zero;
         _runStartUtc = _clock.UtcNow;
+        _phaseStartUtc = _runStartUtc;
         PausedBySystem = false;
         State = TimerState.Running;
         RaiseStateChanged();
@@ -120,7 +122,7 @@ public sealed class FocusTimer
             int seconds = SecondsFocusedSoFar();
             if (seconds > 0)
             {
-                PhaseCompleted?.Invoke(this, new PhaseCompletedEventArgs(TimerPhase.Work, seconds, completed: false));
+                PhaseCompleted?.Invoke(this, new PhaseCompletedEventArgs(TimerPhase.Work, _phaseStartUtc, seconds, completed: false));
             }
         }
 
@@ -182,7 +184,7 @@ public sealed class FocusTimer
         TimerPhase finished = CurrentPhase;
         int seconds = (int)Math.Round(Math.Min(Elapsed.TotalSeconds, PhaseDuration.TotalSeconds));
 
-        PhaseCompleted?.Invoke(this, new PhaseCompletedEventArgs(finished, seconds, completed: true));
+        PhaseCompleted?.Invoke(this, new PhaseCompletedEventArgs(finished, _phaseStartUtc, seconds, completed: true));
 
         if (finished == TimerPhase.Work)
         {
@@ -195,6 +197,7 @@ public sealed class FocusTimer
             // The break starts on its own (D5): stay Running from now.
             _accumulated = TimeSpan.Zero;
             _runStartUtc = _clock.UtcNow;
+            _phaseStartUtc = _runStartUtc;
             State = TimerState.Running;
         }
         else

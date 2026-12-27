@@ -8,15 +8,19 @@ namespace Halo.Core.Focus;
 /// </summary>
 public sealed class PhaseCompletedEventArgs : EventArgs
 {
-    public PhaseCompletedEventArgs(TimerPhase phase, int secondsFocused, bool completed)
+    public PhaseCompletedEventArgs(TimerPhase phase, DateTime startedAtUtc, int secondsFocused, bool completed)
     {
         Phase = phase;
+        StartedAtUtc = startedAtUtc;
         SecondsFocused = secondsFocused;
         Completed = completed;
     }
 
     /// <summary>The phase that just ended.</summary>
     public TimerPhase Phase { get; }
+
+    /// <summary>When the phase began (UTC), excluding later pauses. H-17 stores this as started_at.</summary>
+    public DateTime StartedAtUtc { get; }
 
     /// <summary>Seconds actually spent in the phase (not counting paused/suspended time).</summary>
     public int SecondsFocused { get; }
