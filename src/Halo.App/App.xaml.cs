@@ -111,6 +111,7 @@ public partial class App : Application
         new WindowInteropHelper(_wheel).EnsureHandle();
         _wheel.Hide();   // keep it out of sight until the first open
         _overlay = new OverlayController(_dot, _wheel);
+        _shortcut = new WheelShortcut(_settings, _overlay.Toggle);
 
         // Keep the dot topmost whenever the foreground app changes (H-05).
         _foreground = new ForegroundWatcher();
@@ -170,6 +171,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _shortcut?.Dispose();
         _overlay?.Dispose();
         _tray?.Dispose();
 
@@ -188,4 +190,6 @@ public partial class App : Application
         _settings?.Dispose();
         base.OnExit(e);
     }
+
+    private WheelShortcut? _shortcut;
 }

@@ -126,7 +126,7 @@
             </Canvas.RenderTransform>
 
             <Ellipse Width="390" Height="390" Canvas.Left="45" Canvas.Top="45"
-                     Fill="{StaticResource WheelGlassBrush}"
+                     x:Name="Plate" Fill="{StaticResource WheelGlassBrush}"
                      Stroke="{StaticResource PanelBorderBrush}" StrokeThickness="1">
                 <Ellipse.Effect>
                     <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="16"

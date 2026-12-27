@@ -18,6 +18,8 @@ public sealed class OverlayController : IDisposable
     private readonly DotWindow _dot;
     private readonly WheelWindow _wheel;
     private readonly GlobalInputHooks _inputHooks = new();
+    private readonly PanelWindow _panel = new();
+    public IntPtr PreviousForegroundWindow => _panel.PreviousForegroundWindow;
 
     private Func<PixelRect?> _panelBounds = static () => null;
     private Func<bool> _panelHasKeyboardFocus = static () => false;
@@ -34,6 +36,8 @@ public sealed class OverlayController : IDisposable
         _wheel = wheel ?? throw new ArgumentNullException(nameof(wheel));
 
         _dot.Clicked += OnDotClicked;
+        ConfigurePanelInput(() => _panel.IsVisible ? _panel.Bounds : null, () => _panel.IsKeyboardFocusWithin);
+        _wheel.ViewModel.PropertyChanged += OnToolChanged;
         _wheel.CloseRequested += OnWheelCloseRequested;
         _inputHooks.MouseButtonDown += OnGlobalMouseButtonDown;
         _inputHooks.KeyboardEvent += OnGlobalKeyboardEvent;
@@ -83,15 +87,15 @@ public sealed class OverlayController : IDisposable
         _inputHooks.Install();
         try
         {
-            // Show the wheel first (its morph dot sits exactly over the real dot
-            // at the same size), then hide the real dot: the swap is seamless.
-            _wheel.ShowFromDot(cx, cy);
+            // Keep the resting dot out of the desktop sample.
             _dot.HideForWheel();
+            _wheel.ShowFromDot(cx, cy);
             _isOpen = true;
         }
         catch
         {
             _inputHooks.Uninstall();
+            _dot.ShowAfterWheel();
             throw;
         }
     }
@@ -105,6 +109,7 @@ public sealed class OverlayController : IDisposable
         }
 
         _closing = true;
+        _panel.Dismiss();
         _wheel.HideToDot(() =>
         {
             _inputHooks.Uninstall();
@@ -116,6 +121,12 @@ public sealed class OverlayController : IDisposable
     }
 
     private void OnDotClicked(object? sender, EventArgs e) => Open();
+
+    private void OnToolChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_isOpen && !_closing && e.PropertyName == nameof(_wheel.ViewModel.ActiveTool))
+            _panel.Present(_wheel.ViewModel.ActiveTool, _wheel.GetScreenBounds());
+    }
 
     private void OnWheelCloseRequested(object? sender, EventArgs e) => Close();
 
@@ -206,6 +217,8 @@ public sealed class OverlayController : IDisposable
     public void Dispose()
     {
         _dot.Clicked -= OnDotClicked;
+        _wheel.ViewModel.PropertyChanged -= OnToolChanged;
+        _panel.Close();
         _wheel.CloseRequested -= OnWheelCloseRequested;
         _inputHooks.MouseButtonDown -= OnGlobalMouseButtonDown;
         _inputHooks.KeyboardEvent -= OnGlobalKeyboardEvent;

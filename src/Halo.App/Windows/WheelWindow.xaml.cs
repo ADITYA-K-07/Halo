@@ -132,7 +132,9 @@ public partial class WheelWindow : Window
     {
         if (_keyboardSlot >= 0 && _keyboardSlot < _slots.Count)
         {
-            _slots[_keyboardSlot].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var slot = _slots[_keyboardSlot];
+            if (slot.Command?.CanExecute(slot.CommandParameter) == true)
+                slot.Command.Execute(slot.CommandParameter);
         }
     }
 
@@ -348,6 +350,8 @@ public partial class WheelWindow : Window
         }
 
         WindowPlacement.Move(_hwnd, left, top);
+        int inset = (int)Math.Round(PlateMargin * scalePx);
+        Plate.Fill = Glass.Capture(left + inset, top + inset, winW - 2 * inset, winW - 2 * inset, dpi / 96, false);
 
         int wheelCx = left + (winW / 2);
         int wheelCy = top + (winH / 2);
