@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 namespace Halo.App.Windows;
@@ -70,4 +71,26 @@ public class WheelSlotButton : Button
         get => (bool)GetValue(ShowTipProperty);
         set => SetValue(ShowTipProperty, value);
     }
+
+    /// <summary>
+    /// Centres the tooltip Popup horizontally above the slot. The Popup lives in its
+    /// own window (so it is never clipped by the wheel or the screen); the
+    /// <see cref="PopupPrimaryAxis.Horizontal"/> hint lets WPF slide it sideways to
+    /// stay on the monitor when the slot sits near an edge.
+    /// </summary>
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        if (GetTemplateChild("Tip") is Popup tip)
+        {
+            tip.CustomPopupPlacementCallback = PlaceTipAbove;
+        }
+    }
+
+    private static CustomPopupPlacement[] PlaceTipAbove(Size popupSize, Size targetSize, Point offset) =>
+        [
+            new CustomPopupPlacement(
+                new Point((targetSize.Width - popupSize.Width) / 2, -popupSize.Height),
+                PopupPrimaryAxis.Horizontal),
+        ];
 }
