@@ -54,36 +54,50 @@
                                       StrokeThickness="1.6" StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                             </Viewbox>
-                            <!-- Tooltip above the slot (PRD 5 dark glass style). The
-                                 font is enlarged to counter the wheel's 0.65 scale so
-                                 it reads at a comfortable size. -->
-                            <Border x:Name="Tip" VerticalAlignment="Top" HorizontalAlignment="Center"
-                                    Visibility="Collapsed" Panel.ZIndex="10"
-                                    Background="{StaticResource TooltipBackBrush}"
-                                    BorderBrush="{StaticResource TooltipBorderBrush}" BorderThickness="1"
-                                    CornerRadius="12" Padding="16,9">
-                                <Border.RenderTransform>
-                                    <TranslateTransform Y="-46" />
-                                </Border.RenderTransform>
-                                <TextBlock Text="{TemplateBinding Label}" Foreground="{StaticResource TextBrush}"
-                                           FontFamily="{StaticResource BodyFont}" FontWeight="SemiBold"
-                                           FontSize="20" />
-                            </Border>
+                            <!-- Tooltip above the slot (PRD 5 dark glass style). It
+                                 lives in a Popup — its own top-level window — so it is
+                                 never clipped by the wheel window or the screen edge
+                                 (WPF nudges it back on-screen). The Popup is outside the
+                                 wheel's 0.65 scale, so it uses the PRD tooltip sizes
+                                 directly (12.5 px semibold, radius 10). Centred above the
+                                 slot by WheelSlotButton.OnApplyTemplate. -->
+                            <Popup x:Name="Tip" Placement="Custom" AllowsTransparency="True"
+                                   IsHitTestVisible="False"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Margin="8" IsHitTestVisible="False"
+                                        Background="{StaticResource TooltipBackBrush}"
+                                        BorderBrush="{StaticResource TooltipBorderBrush}" BorderThickness="1"
+                                        CornerRadius="11" Padding="14,8">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#050816" BlurRadius="12" ShadowDepth="3" Opacity="0.5" />
+                                    </Border.Effect>
+                                    <TextBlock Text="{TemplateBinding Label}" Foreground="{StaticResource TextBrush}"
+                                               FontFamily="{StaticResource BodyFont}" FontWeight="SemiBold"
+                                               FontSize="15.5" />
+                                </Border>
+                            </Popup>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Slot" Property="Background" Value="{StaticResource SlotHoverBrush}" />
-                                <Setter TargetName="Tip" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tip" Property="IsOpen" Value="True" />
                                 <Setter Property="Panel.ZIndex" Value="10" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
-                                <Setter TargetName="Tip" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tip" Property="IsOpen" Value="True" />
+                                <Setter Property="Panel.ZIndex" Value="10" />
+                            </Trigger>
+                            <!-- The wheel never activates, so H-10 drives this
+                                 focus state from its low-level keyboard hook. -->
+                            <Trigger Property="IsKeyboardNavigated" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tip" Property="IsOpen" Value="True" />
                                 <Setter Property="Panel.ZIndex" Value="10" />
                             </Trigger>
                             <!-- Debug: force a tooltip for the render shot. -->
                             <Trigger Property="ShowTip" Value="True">
-                                <Setter TargetName="Tip" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tip" Property="IsOpen" Value="True" />
                                 <Setter Property="Panel.ZIndex" Value="10" />
                             </Trigger>
                             <!-- Selected last so it wins over the hover fill. -->
@@ -119,7 +133,7 @@
             </Canvas.RenderTransform>
 
             <Ellipse Width="390" Height="390" Canvas.Left="45" Canvas.Top="45"
-                     Fill="{StaticResource WheelGlassBrush}"
+                     x:Name="Plate" Fill="{StaticResource WheelGlassBrush}"
                      Stroke="{StaticResource PanelBorderBrush}" StrokeThickness="1">
                 <Ellipse.Effect>
                     <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="16"

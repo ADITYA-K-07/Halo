@@ -66,8 +66,10 @@ public partial class WheelWindow : Window
 
     private readonly WheelViewModel _vm;
     private readonly ToolSelectedConverter _toolSelected = new();
+    private readonly List<WheelSlotButton> _slots = [];
 
     private IntPtr _hwnd;
+    private int _keyboardSlot = -1;
 
     // Where the real dot sits relative to the wheel centre, in base canvas units.
     // The plate grows from here and the morph dot slides to/from here.
@@ -103,6 +105,40 @@ public partial class WheelWindow : Window
     /// handles it (the window stays created and hidden between opens).
     /// </summary>
     public event EventHandler? CloseRequested;
+
+    /// <summary>The window rectangle in physical screen pixels.</summary>
+    public PixelRect GetScreenBounds() => WindowPlacement.GetBounds(_hwnd);
+
+    /// <summary>
+    /// Moves the simulated keyboard focus clockwise or anticlockwise. The wheel
+    /// remains non-activating, so the foreground application keeps real focus.
+    /// </summary>
+    public void MoveKeyboardFocus(int direction)
+    {
+        if (_slots.Count == 0 || direction == 0)
+        {
+            return;
+        }
+
+        int next = _keyboardSlot < 0
+            ? (direction > 0 ? 0 : _slots.Count - 1)
+            : (_keyboardSlot + Math.Sign(direction) + _slots.Count) % _slots.Count;
+
+        SetKeyboardSlot(next);
+    }
+
+    /// <summary>Invokes the slot currently selected by keyboard navigation.</summary>
+    public void ActivateKeyboardFocusedSlot()
+    {
+        if (_keyboardSlot >= 0 && _keyboardSlot < _slots.Count)
+        {
+            var slot = _slots[_keyboardSlot];
+            if (slot.Command?.CanExecute(slot.CommandParameter) == true)
+                slot.Command.Execute(slot.CommandParameter);
+        }
+    }
+
+    public void ClearKeyboardFocus() => SetKeyboardSlot(-1);
 
     /// <summary>Debug only: force a slot's tooltip visible (used by --wheel-shot).</summary>
     public void DebugForceTooltip(string label)
@@ -197,7 +233,22 @@ public partial class WheelWindow : Window
             // slot to get the top-left for the Canvas.
             Canvas.SetLeft(button, Center + Radius * Math.Sin(angle) - SlotHalf);
             Canvas.SetTop(button, Center - Radius * Math.Cos(angle) - SlotHalf);
+            _slots.Add(button);
             GrowLayer.Children.Add(button);
+        }
+    }
+
+    private void SetKeyboardSlot(int index)
+    {
+        if (_keyboardSlot >= 0 && _keyboardSlot < _slots.Count)
+        {
+            _slots[_keyboardSlot].IsKeyboardNavigated = false;
+        }
+
+        _keyboardSlot = index;
+        if (_keyboardSlot >= 0 && _keyboardSlot < _slots.Count)
+        {
+            _slots[_keyboardSlot].IsKeyboardNavigated = true;
         }
     }
 
@@ -213,6 +264,7 @@ public partial class WheelWindow : Window
     {
         PositionForDot(dotCx, dotCy);
         _vm.ActiveTool = WheelTool.None;
+        ClearKeyboardFocus();
 
         if (SystemParameters.ClientAreaAnimation)
         {
@@ -298,6 +350,8 @@ public partial class WheelWindow : Window
         }
 
         WindowPlacement.Move(_hwnd, left, top);
+        int inset = (int)Math.Round(PlateMargin * scalePx);
+        Plate.Fill = Glass.Capture(left + inset, top + inset, winW - 2 * inset, winW - 2 * inset, dpi / 96, false);
 
         int wheelCx = left + (winW / 2);
         int wheelCy = top + (winH / 2);

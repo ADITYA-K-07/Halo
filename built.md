@@ -31,10 +31,10 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | H-07 | Theme: tokens, fonts, icons | M2 | H-01 | done |
 | H-08 | Wheel layout and tooltips | M2 | H-07 | done |
 | H-09 | Wheel open/close and dot-to-✕ animation | M2 | H-04, H-08 | done |
-| H-10 | Wheel input: outside click, Esc, keyboard nav | M2 | H-09 | todo |
-| H-11 | Global hotkey | M2 | H-09, H-02 | todo |
-| H-12 | Panel window shell | M2 | H-10 | todo |
-| H-13 | Glass background capture | M2 | H-12 | todo |
+| H-10 | Wheel input: outside click, Esc, keyboard nav | M2 | H-09 | done |
+| H-11 | Global hotkey | M2 | H-09, H-02 | done |
+| H-12 | Panel window shell | M2 | H-10 | done |
+| H-13 | Glass background capture | M2 | H-12 | done |
 | H-14 | SQLite foundation | M3 | H-01 | todo |
 | H-15 | Focus timer engine (Core) | M3 | H-01 | todo |
 | H-16 | Sleep and lock detection | M3 | H-15 | todo |
@@ -539,6 +539,8 @@ Milestones end at H-06, H-13, H-18, H-21, H-26, H-29, H-36 and H-40. Stop for th
 
 ## Notes from builds
 
+- H-11 through H-13 use WheelShortcut and HotkeyPicker, PanelWindow with per-tool templates, and Glass.Capture. The owner confirmed the default global shortcut opens the wheel in a normal Windows launch. A restricted launch returned Windows error 5 for every shortcut, so the picker now reports that error distinctly from a real shortcut conflict. **M2 accepted by the owner (2026-12-27):** hotkey + conflict picker, panel placement at every edge, tool switching, text-field focus and restoration (via the placeholder test input), outside-click and Esc with a panel open, and glass readability over bright and dark windows all pass. H-11..H-13 marked done; **End of M2**.
+
 Add one line per decision a later issue needs to know (type names, file locations, packages chosen). Newest last.
 
 - H-01: TFMs are `net10.0` for Halo.Core and Halo.Tests, `net10.0-windows` for Halo.App (WPF) and Halo.Windows. Reuse these; don't retarget.
@@ -572,3 +574,5 @@ Add one line per decision a later issue needs to know (type names, file location
 - H-09: Dot-to-✕ morph is done **inside the wheel** in two Canvas layers (WheelWindow.xaml): `GrowLayer` (plate + 8 slots + ✕ `CloseButton`) scales 0→1 from the dot point via `GrowScale` (a `ScaleTransform` whose `CenterX/Y` = `Center + _offsetBase`); `MorphDot` (a replica of the dot's concentric rings, sized `MorphDotBase = 60/Scale` base so it renders at the real 60 DIP dot — seamless swap) slides from the dot point to centre via `MorphTranslate` and fades out as the ✕ fades in. On open, `App`/controller shows the wheel then hides the real dot; on close the reverse, then re-shows the dot. Slots are now added to `GrowLayer.Children` (not `Root`); `DebugForceTooltip` iterates `GrowLayer`. `RenderToPng`/`--wheel-shot`/`--gallery` unaffected (GrowScale defaults to 1, MorphDot `Collapsed`).
 - H-09: Animations use `DoubleAnimation` + `CubicEase` over `OpenDuration` 200 ms (ease-out open, ease-in close), `FillBehavior.HoldEnd`; `ClearAnimations()` (`BeginAnimation(prop,null)`) is called before setting each phase's start state so a held animation doesn't mask it. `SystemParameters.ClientAreaAnimation` false (reduce-animations) → jump straight to the end state, no tween. Verified: clean build, 10 tests pass, app launches without crashing; owner reviewed the live open/close animation and edge positioning and approved.
 - H-07: `GalleryWindow` (`src/Halo.App/Windows/`) is the `--gallery` debug window (wired in `App.OnStartup`: if args contain `--gallery`, it prints the resolved font families to stdout, shows the gallery, and `Shutdown()`s on close — the normal dot/tray flow is skipped). Run with `dotnet run --project src/Halo.App -- --gallery`. Verified: clean build (0 warnings), 10 tests pass, both embedded font families resolve, gallery renders fonts/tokens/icons/controls.
+- H-10: `Halo.Windows.Input.GlobalInputHooks` owns temporary `WH_MOUSE_LL` + `WH_KEYBOARD_LL` hooks; `OverlayController` installs them before showing the wheel and removes them after close. Outside button-down queues `Close()` but always passes through; Esc/arrows/Tab/Enter are swallowed and dispatched to the wheel while other keys pass through. `OverlayController.ConfigurePanelInput(boundsProvider, keyboardFocusProvider)` is the H-12 seam for inside-panel clicks and text entry. Because the wheel is non-activating, `WheelSlotButton.IsKeyboardNavigated` drives the visible ring + tooltip; `WheelWindow.MoveKeyboardFocus` wraps around all eight slots and Enter raises the focused slot click. Verified: sequential clean build (0 warnings), 10 tests pass, native app launches; owner hand-check remains for foreground-browser input behavior.
+- M2 acceptance (H-11..H-13): the placeholder panels (`PanelWindow.xaml` DataTemplates) each now carry one test `TextBox` (`Field` style, "Test input — click to type") so panel activation and focus-restoration (PRD 2.3 / D19) can be exercised before the real panels exist; the M3+ feature issues replace these templates. Code review of the three issues found no defects: hotkey modifier mapping (WPF `ModifierKeys` → Win32 `MOD_*`) is 1:1 and `MOD_NOREPEAT` is set; the wheel/panel glass is captured before the window is shown and the dot is hidden first, so Halo's own windows never appear in the sample; the panel is always placed beside/above/below the wheel's square bounds, so its capture never includes the wheel. Verified here: clean build (0 warnings), 10/10 tests, app runs. Status left at `implemented` pending the owner's live hand-test (shortcut-conflict picker, placement at each edge, panel focus/restore, outside-click/Esc with a panel open, glass readability over bright/dark windows, open-speed feel). Build note: a GUI launch holds `Halo.App.dll`; stop any running `Halo.App.exe` before `dotnet build`/`test` or the copy step fails (MSB3021) — not a code fault.
