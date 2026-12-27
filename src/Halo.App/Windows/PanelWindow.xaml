@@ -5,11 +5,40 @@
  Width="426" Height="511" WindowStyle="None" AllowsTransparency="True"
  Background="Transparent" ShowActivated="False" ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize">
  <Window.Resources>
-   <DataTemplate DataType="{x:Type local:FocusPanel}"><TextBlock Style="{StaticResource HeadingText}" Text="Focus"/></DataTemplate>
-   <DataTemplate DataType="{x:Type local:TodoPanel}"><TextBlock Style="{StaticResource HeadingText}" Text="To-do"/></DataTemplate>
-   <DataTemplate DataType="{x:Type local:ClipboardPanel}"><TextBlock Style="{StaticResource HeadingText}" Text="Clipboard"/></DataTemplate>
-   <DataTemplate DataType="{x:Type local:SoundsPanel}"><TextBlock Style="{StaticResource HeadingText}" Text="Sounds"/></DataTemplate>
-   <DataTemplate DataType="{x:Type local:WellbeingPanel}"><TextBlock Style="{StaticResource HeadingText}" Text="Digital wellbeing" TextWrapping="Wrap"/></DataTemplate>
+   <!-- Placeholder panels (headings only) until each feature issue fills them in
+        (M3+). Each carries one test TextBox so panel focus and focus-restoration
+        (PRD 2.3 / D19, an H-12 "Done when") can be exercised now; the feature
+        issues replace these templates with the real UI. -->
+   <DataTemplate DataType="{x:Type local:FocusPanel}">
+     <StackPanel>
+       <TextBlock Style="{StaticResource HeadingText}" Text="Focus"/>
+       <TextBox Style="{StaticResource Field}" Margin="0,16,0,0" Tag="Test input — click to type"/>
+     </StackPanel>
+   </DataTemplate>
+   <DataTemplate DataType="{x:Type local:TodoPanel}">
+     <StackPanel>
+       <TextBlock Style="{StaticResource HeadingText}" Text="To-do"/>
+       <TextBox Style="{StaticResource Field}" Margin="0,16,0,0" Tag="Test input — click to type"/>
+     </StackPanel>
+   </DataTemplate>
+   <DataTemplate DataType="{x:Type local:ClipboardPanel}">
+     <StackPanel>
+       <TextBlock Style="{StaticResource HeadingText}" Text="Clipboard"/>
+       <TextBox Style="{StaticResource Field}" Margin="0,16,0,0" Tag="Test input — click to type"/>
+     </StackPanel>
+   </DataTemplate>
+   <DataTemplate DataType="{x:Type local:SoundsPanel}">
+     <StackPanel>
+       <TextBlock Style="{StaticResource HeadingText}" Text="Sounds"/>
+       <TextBox Style="{StaticResource Field}" Margin="0,16,0,0" Tag="Test input — click to type"/>
+     </StackPanel>
+   </DataTemplate>
+   <DataTemplate DataType="{x:Type local:WellbeingPanel}">
+     <StackPanel>
+       <TextBlock Style="{StaticResource HeadingText}" Text="Digital wellbeing" TextWrapping="Wrap"/>
+       <TextBox Style="{StaticResource Field}" Margin="0,16,0,0" Tag="Test input — click to type"/>
+     </StackPanel>
+   </DataTemplate>
  </Window.Resources>
  <Border x:Name="Surface" Style="{StaticResource GlassPanel}" CornerRadius="34" Padding="31">
    <ContentControl Content="{Binding}"/>
