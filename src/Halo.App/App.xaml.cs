@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using Halo.App.Tray;
 using Halo.App.ViewModels;
 using Halo.App.Windows;
+using Halo.Core.Data;
 using Halo.Core.Settings;
 using Halo.Windows.Interop;
 
@@ -20,6 +21,7 @@ public partial class App : Application
 
     private SingleInstance? _single;
     private SettingsStore? _settings;
+    private HaloDatabase? _database;
     private DotWindow? _dot;
     private WheelWindow? _wheel;
     private OverlayController? _overlay;
@@ -98,6 +100,11 @@ public partial class App : Application
         _single.StartListening();
 
         _settings = new SettingsStore();
+
+        // Open (and migrate/create) the SQLite database up front so the focus,
+        // to-do, clipboard and usage features (M3+) have their schema ready.
+        _database = new HaloDatabase();
+        _database.Initialize();
 
         _dot = new DotWindow(_settings);
         _dot.Show();
