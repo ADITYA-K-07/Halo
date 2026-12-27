@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using H.NotifyIcon;
+using H.NotifyIcon.Core;
 
 namespace Halo.App.Tray;
 
@@ -55,6 +56,16 @@ public sealed class HaloTrayIcon : IDisposable
     public void SetDotVisible(bool visible)
     {
         _showHideItem.Header = visible ? "Hide dot" : "Show dot";
+    }
+
+    /// <summary>
+    /// Shows a Windows notification from the tray icon (PRD 4.1). Uses the tray
+    /// balloon (Shell_NotifyIcon), which needs no AUMID or shortcut and works
+    /// unpackaged. The system sound is suppressed so Halo's own chime plays alone.
+    /// </summary>
+    public void ShowNotification(string title, string message)
+    {
+        _tray.ShowNotification(title, message, NotificationIcon.Info, sound: false);
     }
 
     public void Dispose() => _tray.Dispose();

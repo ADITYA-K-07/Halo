@@ -7,7 +7,6 @@ using Halo.Windows.Interop;
 
 namespace Halo.App.Windows;
 
-public sealed class FocusPanel;
 public sealed class TodoPanel;
 public sealed class ClipboardPanel;
 public sealed class SoundsPanel;
@@ -18,6 +17,9 @@ public partial class PanelWindow : Window
     private readonly nint _handle;
     public nint PreviousForegroundWindow { get; private set; }
     public PixelRect Bounds => WindowPlacement.GetBounds(_handle);
+
+    /// <summary>The shared Focus view model (H-18), set once by the OverlayController.</summary>
+    public FocusViewModel? FocusViewModel { get; set; }
 
     public PanelWindow()
     {
@@ -54,7 +56,7 @@ public partial class PanelWindow : Window
     {
         DataContext = tool switch
         {
-            WheelTool.Focus => new FocusPanel(),
+            WheelTool.Focus => (object?)FocusViewModel,
             WheelTool.Todo => new TodoPanel(),
             WheelTool.Clipboard => new ClipboardPanel(),
             WheelTool.Sounds => new SoundsPanel(),

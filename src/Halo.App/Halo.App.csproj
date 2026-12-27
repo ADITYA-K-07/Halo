@@ -24,6 +24,7 @@
     <Resource Include="Assets\halo.ico" />
     <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\Fonts\*.otf" />
+    <Resource Include="Assets\Sounds\chime.wav" />
   </ItemGroup>
 
 </Project>

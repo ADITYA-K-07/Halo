@@ -126,6 +126,53 @@ public partial class DotWindow : Window
         return (b.CenterX, b.CenterY);
     }
 
+    /// <summary>
+    /// Shows a thin progress arc around the dot during a focus session (PRD 2.1).
+    /// <paramref name="fraction"/> is the remaining-time fraction (1 = full); the
+    /// arc is hidden when <paramref name="active"/> is false (Idle).
+    /// </summary>
+    public void SetFocusProgress(double fraction, bool active)
+    {
+        if (!active || fraction <= 0)
+        {
+            FocusArc.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        FocusArc.Data = BuildArc(Math.Clamp(fraction, 0, 1));
+        FocusArc.Visibility = Visibility.Visible;
+    }
+
+    // Arc centred in the 140x140 window, just outside the 60 px dot.
+    private const double ArcCenter = 70;
+    private const double ArcRadius = 35;
+
+    private static Geometry BuildArc(double fraction)
+    {
+        if (fraction >= 1)
+        {
+            var full = new EllipseGeometry(new Point(ArcCenter, ArcCenter), ArcRadius, ArcRadius);
+            full.Freeze();
+            return full;
+        }
+
+        double angle = 2 * Math.PI * fraction;
+        var start = new Point(ArcCenter, ArcCenter - ArcRadius);
+        var end = new Point(
+            ArcCenter + (ArcRadius * Math.Sin(angle)),
+            ArcCenter - (ArcRadius * Math.Cos(angle)));
+
+        var geometry = new StreamGeometry();
+        using (StreamGeometryContext ctx = geometry.Open())
+        {
+            ctx.BeginFigure(start, isFilled: false, isClosed: false);
+            ctx.ArcTo(end, new Size(ArcRadius, ArcRadius), 0, fraction > 0.5, SweepDirection.Clockwise, isStroked: true, isSmoothJoin: false);
+        }
+
+        geometry.Freeze();
+        return geometry;
+    }
+
     /// <summary>Hides the dot while the wheel is open (the morph dot stands in for it).</summary>
     public void HideForWheel() => Hide();
 
