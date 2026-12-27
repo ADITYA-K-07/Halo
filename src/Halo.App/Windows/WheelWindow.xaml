@@ -101,36 +101,67 @@
     <!-- Built at the PRD 3 base sizes (480 window, 390 plate, slots 90 at R137,
          icons 42/34, centre ✕ 40). A single ScaleTransform (set in code) shrinks
          the whole wheel; the window size is set to match. Change Scale in the
-         code-behind to resize. -->
+         code-behind to resize.
+
+         Two layers (H-09): GrowLayer holds the plate, slots and ✕ and scales up
+         from the dot's position on open (GrowScale centre is set in code to the
+         dot point). MorphDot is the concentric-ring dot that slides from the dot's
+         position to the centre and fades out as the ✕ fades in, so the resting dot
+         appears to turn into the ✕. On close the whole thing reverses. -->
     <Canvas x:Name="Root" Width="480" Height="480">
         <Canvas.LayoutTransform>
             <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1" />
         </Canvas.LayoutTransform>
 
-        <Ellipse Width="390" Height="390" Canvas.Left="45" Canvas.Top="45"
-                 Fill="{StaticResource WheelGlassBrush}"
-                 Stroke="{StaticResource PanelBorderBrush}" StrokeThickness="1">
-            <Ellipse.Effect>
-                <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="16"
-                                  Direction="270" Opacity="0.45" />
-            </Ellipse.Effect>
-        </Ellipse>
+        <Canvas x:Name="GrowLayer" Width="480" Height="480" Canvas.Left="0" Canvas.Top="0">
+            <Canvas.RenderTransform>
+                <ScaleTransform x:Name="GrowScale" ScaleX="1" ScaleY="1" CenterX="240" CenterY="240" />
+            </Canvas.RenderTransform>
 
-        <!-- Centre close: bare white ✕, no circle (PRD 2.2), in a 24x24 frame. -->
-        <Button x:Name="CloseButton" Width="64" Height="64" Canvas.Left="208" Canvas.Top="208"
-                Panel.ZIndex="5" Background="Transparent" Cursor="Hand"
-                AutomationProperties.Name="Close" Command="{Binding CloseCommand}">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Grid Background="Transparent">
-                        <Viewbox Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Path Width="24" Height="24" Stretch="None" Data="{StaticResource IconClose}"
-                                  Stroke="{StaticResource TextBrush}" StrokeThickness="2"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                        </Viewbox>
-                    </Grid>
-                </ControlTemplate>
-            </Button.Template>
-        </Button>
+            <Ellipse Width="390" Height="390" Canvas.Left="45" Canvas.Top="45"
+                     Fill="{StaticResource WheelGlassBrush}"
+                     Stroke="{StaticResource PanelBorderBrush}" StrokeThickness="1">
+                <Ellipse.Effect>
+                    <DropShadowEffect Color="#050816" BlurRadius="40" ShadowDepth="16"
+                                      Direction="270" Opacity="0.45" />
+                </Ellipse.Effect>
+            </Ellipse>
+
+            <!-- Centre close: bare white ✕, no circle (PRD 2.2), in a 24x24 frame. -->
+            <Button x:Name="CloseButton" Width="64" Height="64" Canvas.Left="208" Canvas.Top="208"
+                    Panel.ZIndex="5" Background="Transparent" Cursor="Hand"
+                    AutomationProperties.Name="Close" Command="{Binding CloseCommand}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Viewbox Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Width="24" Height="24" Stretch="None" Data="{StaticResource IconClose}"
+                                      Stroke="{StaticResource TextBrush}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Viewbox>
+                        </Grid>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Canvas>
+
+        <!-- The morph dot: the resting dot's concentric rings (r = 1, 0.75, 0.65,
+             0.50), sized so that under the wheel's scale it matches the real 60 px
+             dot. Hidden except during the open/close animation. Canvas position and
+             size are set in code (centred at 240,240). -->
+        <Grid x:Name="MorphDot" Visibility="Collapsed" Panel.ZIndex="20">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="MorphTranslate" />
+            </Grid.RenderTransform>
+            <Grid.Effect>
+                <DropShadowEffect Color="#050816" BlurRadius="26" ShadowDepth="10"
+                                  Direction="270" Opacity="0.55" />
+            </Grid.Effect>
+            <Ellipse Fill="#202831" />
+            <Ellipse x:Name="MorphRing2" Fill="#5D6367" />
+            <Ellipse x:Name="MorphRing3" Fill="#91959C" />
+            <Ellipse x:Name="MorphRing4" Fill="#FFFFFF" />
+            <Ellipse Stroke="#FFFFFF" StrokeThickness="1" Opacity="0.28" />
+        </Grid>
     </Canvas>
 </Window>

@@ -116,6 +116,26 @@ public partial class DotWindow : Window
         }
     }
 
+    /// <summary>
+    /// The dot's centre in physical screen pixels. The wheel (H-09) opens centred
+    /// here and the open/close animation slides between here and the wheel centre.
+    /// </summary>
+    public (int X, int Y) GetCenterScreen()
+    {
+        PixelRect b = WindowPlacement.GetBounds(_hwnd);
+        return (b.CenterX, b.CenterY);
+    }
+
+    /// <summary>Hides the dot while the wheel is open (the morph dot stands in for it).</summary>
+    public void HideForWheel() => Hide();
+
+    /// <summary>Shows the dot again when the wheel closes, keeping it on top.</summary>
+    public void ShowAfterWheel()
+    {
+        Show();
+        ReassertTopmost();
+    }
+
     // --- Display changes (H-05) ---
 
     private const int WM_DISPLAYCHANGE = 0x007E;

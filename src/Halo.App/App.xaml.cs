@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Interop;
 using Halo.App.Tray;
 using Halo.App.ViewModels;
 using Halo.App.Windows;
@@ -20,6 +21,8 @@ public partial class App : Application
     private SingleInstance? _single;
     private SettingsStore? _settings;
     private DotWindow? _dot;
+    private WheelWindow? _wheel;
+    private OverlayController? _overlay;
     private ForegroundWatcher? _foreground;
     private HaloTrayIcon? _tray;
 
@@ -73,6 +76,7 @@ public partial class App : Application
         if (e.Args.Any(a => string.Equals(a, "--wheel", StringComparison.OrdinalIgnoreCase)))
         {
             var wheel = new WheelWindow();
+            wheel.CloseRequested += (_, _) => wheel.Close();
             var area = SystemParameters.WorkArea;
             wheel.Left = area.Left + ((area.Width - wheel.Width) / 2);
             wheel.Top = area.Top + ((area.Height - wheel.Height) / 2);
@@ -97,6 +101,16 @@ public partial class App : Application
 
         _dot = new DotWindow(_settings);
         _dot.Show();
+
+        // The wheel is created once and kept hidden so opening it is instant (the
+        // 200 ms target, H-09). EnsureHandle creates its window handle now, which
+        // runs OnSourceInitialized (the non-activating tool-window styles) without
+        // showing it. The OverlayController owns opening it from a dot click and
+        // closing it from the centre ✕.
+        _wheel = new WheelWindow();
+        new WindowInteropHelper(_wheel).EnsureHandle();
+        _wheel.Hide();   // keep it out of sight until the first open
+        _overlay = new OverlayController(_dot, _wheel);
 
         // Keep the dot topmost whenever the foreground app changes (H-05).
         _foreground = new ForegroundWatcher();
@@ -156,6 +170,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _overlay?.Dispose();
         _tray?.Dispose();
 
         if (_foreground is not null)
