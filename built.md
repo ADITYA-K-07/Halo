@@ -541,6 +541,8 @@ Milestones end at H-06, H-13, H-18, H-21, H-26, H-29, H-36 and H-40. Stop for th
 
 - H-11 through H-13 use WheelShortcut and HotkeyPicker, PanelWindow with per-tool templates, and Glass.Capture. The owner confirmed the default global shortcut opens the wheel in a normal Windows launch. A restricted launch returned Windows error 5 for every shortcut, so the picker now reports that error distinctly from a real shortcut conflict. **M2 accepted by the owner (2026-12-27):** hotkey + conflict picker, panel placement at every edge, tool switching, text-field focus and restoration (via the placeholder test input), outside-click and Esc with a panel open, and glass readability over bright and dark windows all pass. H-11..H-13 marked done; **End of M2**.
 
+- **M3 accepted by the owner (2026-12-27):** the owner ran the app and confirmed the focus timer works end to end — the Focus panel (ring, time, Start/Pause/Resume, Reset, "Focused today"), the dot progress arc, the Win+L lock pause (stays paused on unlock), and the end-of-phase toast + chime with the break auto-starting while the next work waits. H-14..H-18 marked done; **End of M3**.
+
 Add one line per decision a later issue needs to know (type names, file locations, packages chosen). Newest last.
 
 - H-01: TFMs are `net10.0` for Halo.Core and Halo.Tests, `net10.0-windows` for Halo.App (WPF) and Halo.Windows. Reuse these; don't retarget.
