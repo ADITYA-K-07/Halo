@@ -32,9 +32,9 @@ General rules (from `prd.md` section 0): no accounts, servers, telemetry, ads or
 | H-08 | Wheel layout and tooltips | M2 | H-07 | done |
 | H-09 | Wheel open/close and dot-to-✕ animation | M2 | H-04, H-08 | done |
 | H-10 | Wheel input: outside click, Esc, keyboard nav | M2 | H-09 | done |
-| H-11 | Global hotkey | M2 | H-09, H-02 | implemented |
-| H-12 | Panel window shell | M2 | H-10 | implemented |
-| H-13 | Glass background capture | M2 | H-12 | implemented |
+| H-11 | Global hotkey | M2 | H-09, H-02 | done |
+| H-12 | Panel window shell | M2 | H-10 | done |
+| H-13 | Glass background capture | M2 | H-12 | done |
 | H-14 | SQLite foundation | M3 | H-01 | todo |
 | H-15 | Focus timer engine (Core) | M3 | H-01 | todo |
 | H-16 | Sleep and lock detection | M3 | H-15 | todo |
@@ -539,7 +539,7 @@ Milestones end at H-06, H-13, H-18, H-21, H-26, H-29, H-36 and H-40. Stop for th
 
 ## Notes from builds
 
-- H-11 through H-13 use WheelShortcut and HotkeyPicker, PanelWindow with per-tool templates, and Glass.Capture. The owner confirmed the default global shortcut opens the wheel in a normal Windows launch. Pending desktop acceptance for shortcut conflicts, panel focus restoration and placement, and glass appearance and timing. A restricted launch returned Windows error 5 for every shortcut, so the picker now reports that error distinctly from a real shortcut conflict.
+- H-11 through H-13 use WheelShortcut and HotkeyPicker, PanelWindow with per-tool templates, and Glass.Capture. The owner confirmed the default global shortcut opens the wheel in a normal Windows launch. A restricted launch returned Windows error 5 for every shortcut, so the picker now reports that error distinctly from a real shortcut conflict. **M2 accepted by the owner (2026-12-27):** hotkey + conflict picker, panel placement at every edge, tool switching, text-field focus and restoration (via the placeholder test input), outside-click and Esc with a panel open, and glass readability over bright and dark windows all pass. H-11..H-13 marked done; **End of M2**.
 
 Add one line per decision a later issue needs to know (type names, file locations, packages chosen). Newest last.
 
