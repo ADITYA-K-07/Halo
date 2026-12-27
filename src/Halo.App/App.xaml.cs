@@ -2,8 +2,10 @@
 using System.Windows.Interop;
 using Halo.App.Tray;
 using Halo.App.ViewModels;
+using Halo.App.Focus;
 using Halo.App.Windows;
 using Halo.Core.Data;
+using Halo.Core.Focus;
 using Halo.Core.Settings;
 using Halo.Windows.Interop;
 
@@ -22,6 +24,7 @@ public partial class App : Application
     private SingleInstance? _single;
     private SettingsStore? _settings;
     private HaloDatabase? _database;
+    private FocusService? _focus;
     private DotWindow? _dot;
     private WheelWindow? _wheel;
     private OverlayController? _overlay;
@@ -87,6 +90,16 @@ public partial class App : Application
             return;
         }
 
+        // Debug: --focus-test runs a focus session with short lengths in a tiny
+        // always-on-top window that shows the live phase/state/time, so sleep and
+        // lock handling (H-16) can be checked by hand: lock with Win+L and watch
+        // it pause and stay paused on unlock. H-18 replaces this with the panel.
+        if (e.Args.Any(a => string.Equals(a, "--focus-test", StringComparison.OrdinalIgnoreCase)))
+        {
+            ShowFocusTestWindow();
+            return;
+        }
+
         _single = new SingleInstance(InstanceName);
         if (!_single.IsFirstInstance)
         {
@@ -105,6 +118,10 @@ public partial class App : Application
         // to-do, clipboard and usage features (M3+) have their schema ready.
         _database = new HaloDatabase();
         _database.Initialize();
+
+        // Focus timer runs for the life of the app, independent of any panel
+        // (H-16). H-18 binds the panel, dot arc, notification and chime to it.
+        _focus = new FocusService(_settings.Current);
 
         _dot = new DotWindow(_settings);
         _dot.Show();
@@ -128,6 +145,57 @@ public partial class App : Application
         _tray.ShowHideRequested += ToggleDot;
         _tray.QuitRequested += QuitApp;
         _tray.SetDotVisible(true);
+    }
+
+    private void ShowFocusTestWindow()
+    {
+        var durations = new FixedFocusDurations
+        {
+            Work = TimeSpan.FromSeconds(60),
+            ShortBreak = TimeSpan.FromSeconds(20),
+            LongBreak = TimeSpan.FromSeconds(40),
+            LongBreakEvery = 4,
+        };
+        _focus = new FocusService(durations, Halo.Core.Time.SystemClock.Instance);
+
+        var text = new System.Windows.Controls.TextBlock
+        {
+            Foreground = System.Windows.Media.Brushes.White,
+            FontSize = 18,
+            Margin = new Thickness(18),
+            Width = 300,
+        };
+
+        void Refresh()
+        {
+            var t = _focus.Timer;
+            string paused = t.State == TimerState.Paused && t.PausedBySystem ? " (system)" : string.Empty;
+            text.Text =
+                $"Phase:  {t.CurrentPhase}\n" +
+                $"State:  {t.State}{paused}\n" +
+                $"Left:   {t.Remaining:mm\\:ss}\n" +
+                $"Works:  {t.CompletedWorkSessions}\n\n" +
+                "Lock with Win+L, then unlock: it should\nstay Paused (system) with the same time.";
+        }
+
+        _focus.Timer.Ticked += (_, _) => Refresh();
+        _focus.Timer.StateChanged += (_, _) => Refresh();
+
+        var window = new Window
+        {
+            Title = "Halo focus test",
+            WindowStyle = WindowStyle.ToolWindow,
+            Background = System.Windows.Media.Brushes.Black,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            Topmost = true,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Content = text,
+        };
+        window.Closed += (_, _) => Shutdown();
+
+        Refresh();
+        _focus.Timer.Start();
+        window.Show();
     }
 
     private void OnShowRequestedFromOtherInstance()
@@ -178,6 +246,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _focus?.Dispose();
         _shortcut?.Dispose();
         _overlay?.Dispose();
         _tray?.Dispose();

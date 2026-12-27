@@ -42,3 +42,18 @@ public sealed class SettingsFocusDurations : IFocusDurations
 
     public int LongBreakEvery => _settings.LongBreakEvery;
 }
+
+/// <summary>
+/// Fixed, directly-set durations. Useful for the short manual focus test (H-16
+/// debug trigger, H-18) where sub-minute breaks are wanted, and for tests.
+/// </summary>
+public sealed class FixedFocusDurations : IFocusDurations
+{
+    public TimeSpan Work { get; set; } = TimeSpan.FromMinutes(25);
+
+    public TimeSpan ShortBreak { get; set; } = TimeSpan.FromMinutes(5);
+
+    public TimeSpan LongBreak { get; set; } = TimeSpan.FromMinutes(15);
+
+    public int LongBreakEvery { get; set; } = 4;
+}
