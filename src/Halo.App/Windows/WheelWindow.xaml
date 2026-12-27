@@ -81,6 +81,13 @@
                                 <Setter TargetName="Tip" Property="Visibility" Value="Visible" />
                                 <Setter Property="Panel.ZIndex" Value="10" />
                             </Trigger>
+                            <!-- The wheel never activates, so H-10 drives this
+                                 focus state from its low-level keyboard hook. -->
+                            <Trigger Property="IsKeyboardNavigated" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Tip" Property="Visibility" Value="Visible" />
+                                <Setter Property="Panel.ZIndex" Value="10" />
+                            </Trigger>
                             <!-- Debug: force a tooltip for the render shot. -->
                             <Trigger Property="ShowTip" Value="True">
                                 <Setter TargetName="Tip" Property="Visibility" Value="Visible" />

@@ -48,6 +48,19 @@ public class WheelSlotButton : Button
         set => SetValue(IsSelectedProperty, value);
     }
 
+    /// <summary>
+    /// Simulated focus for the non-activating wheel. The foreground app keeps
+    /// real keyboard focus, so the low-level keyboard hook moves this state.
+    /// </summary>
+    public static readonly DependencyProperty IsKeyboardNavigatedProperty = DependencyProperty.Register(
+        nameof(IsKeyboardNavigated), typeof(bool), typeof(WheelSlotButton), new PropertyMetadata(false));
+
+    public bool IsKeyboardNavigated
+    {
+        get => (bool)GetValue(IsKeyboardNavigatedProperty);
+        set => SetValue(IsKeyboardNavigatedProperty, value);
+    }
+
     /// <summary>Debug only: force the tooltip visible (used by --wheel-shot).</summary>
     public static readonly DependencyProperty ShowTipProperty = DependencyProperty.Register(
         nameof(ShowTip), typeof(bool), typeof(WheelSlotButton), new PropertyMetadata(false));
