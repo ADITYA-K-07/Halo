@@ -25,6 +25,8 @@ public partial class App : Application
     private SettingsStore? _settings;
     private HaloDatabase? _database;
     private FocusService? _focus;
+    private FocusViewModel? _focusVm;
+    private FocusNotifier? _focusNotifier;
     private DotWindow? _dot;
     private WheelWindow? _wheel;
     private OverlayController? _overlay;
@@ -100,6 +102,16 @@ public partial class App : Application
             return;
         }
 
+        // Debug: --focus-shot <path> renders the Focus panel offscreen to a PNG,
+        // for verifying the H-18 layout/bindings without clicking through the UI.
+        var focusShot = Array.FindIndex(e.Args,
+            a => string.Equals(a, "--focus-shot", StringComparison.OrdinalIgnoreCase));
+        if (focusShot >= 0 && focusShot + 1 < e.Args.Length)
+        {
+            RenderFocusShot(e.Args[focusShot + 1]);
+            return;
+        }
+
         _single = new SingleInstance(InstanceName);
         if (!_single.IsFirstInstance)
         {
@@ -124,9 +136,14 @@ public partial class App : Application
         // H-18 binds the panel, dot arc, notification and chime to it.
         var focusSessions = new FocusSessionRepository(_database.Factory, Halo.Core.Time.SystemClock.Instance);
         _focus = new FocusService(_settings.Current, focusSessions);
+        _focusVm = new FocusViewModel(_focus);
 
         _dot = new DotWindow(_settings);
         _dot.Show();
+
+        // The dot shows a thin progress arc during a focus session (H-18).
+        _focus.Timer.Ticked += UpdateDotFocusArc;
+        _focus.Timer.StateChanged += UpdateDotFocusArc;
 
         // The wheel is created once and kept hidden so opening it is instant (the
         // 200 ms target, H-09). EnsureHandle creates its window handle now, which
@@ -136,7 +153,7 @@ public partial class App : Application
         _wheel = new WheelWindow();
         new WindowInteropHelper(_wheel).EnsureHandle();
         _wheel.Hide();   // keep it out of sight until the first open
-        _overlay = new OverlayController(_dot, _wheel);
+        _overlay = new OverlayController(_dot, _wheel, _focusVm);
         _shortcut = new WheelShortcut(_settings, _overlay.Toggle);
 
         // Keep the dot topmost whenever the foreground app changes (H-05).
@@ -147,6 +164,61 @@ public partial class App : Application
         _tray.ShowHideRequested += ToggleDot;
         _tray.QuitRequested += QuitApp;
         _tray.SetDotVisible(true);
+
+        // End-of-phase Windows notification + soft chime (H-18).
+        _focusNotifier = new FocusNotifier(_focus.Timer, _tray);
+    }
+
+    private void RenderFocusShot(string path)
+    {
+        var durations = new FixedFocusDurations();
+        _focus = new FocusService(durations, Halo.Core.Time.SystemClock.Instance);
+        _focus.Timer.Start();
+        _focusVm = new FocusViewModel(_focus);
+
+        var view = new Views.FocusView { DataContext = _focusVm };
+        var panel = new System.Windows.Controls.Border
+        {
+            Style = (Style)FindResource("GlassPanel"),
+            Width = 426,
+            Height = 511,
+            Child = view,
+        };
+        var root = new System.Windows.Controls.Grid { Width = 426, Height = 511 };
+        root.Children.Add(new System.Windows.Shapes.Rectangle
+        {
+            Fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x16, 0x1C, 0x38)),
+        });
+        root.Children.Add(panel);
+
+        var size = new Size(426, 511);
+        root.Measure(size);
+        root.Arrange(new Rect(size));
+        root.UpdateLayout();
+
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(426, 511, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(root);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+        using (var stream = System.IO.File.Create(path))
+        {
+            encoder.Save(stream);
+        }
+
+        Shutdown();
+    }
+
+    private void UpdateDotFocusArc(object? sender, EventArgs e)
+    {
+        if (_focus is null || _dot is null)
+        {
+            return;
+        }
+
+        FocusTimer t = _focus.Timer;
+        double total = t.PhaseDuration.TotalSeconds;
+        double fraction = total <= 0 ? 0 : t.Remaining.TotalSeconds / total;
+        _dot.SetFocusProgress(fraction, t.State != TimerState.Idle);
     }
 
     private void ShowFocusTestWindow()
@@ -248,6 +320,14 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _focusNotifier?.Dispose();
+        if (_focus is not null)
+        {
+            _focus.Timer.Ticked -= UpdateDotFocusArc;
+            _focus.Timer.StateChanged -= UpdateDotFocusArc;
+        }
+
+        _focusVm?.Dispose();
         _focus?.Dispose();
         _shortcut?.Dispose();
         _overlay?.Dispose();

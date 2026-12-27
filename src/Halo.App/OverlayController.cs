@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Threading;
+using Halo.App.ViewModels;
 using Halo.App.Windows;
 using Halo.Windows.Display;
 using Halo.Windows.Input;
@@ -30,11 +31,12 @@ public sealed class OverlayController : IDisposable
     // it (e.g. a hotkey press during the ~200 ms close).
     private bool _closing;
 
-    public OverlayController(DotWindow dot, WheelWindow wheel)
+    public OverlayController(DotWindow dot, WheelWindow wheel, FocusViewModel? focus = null)
     {
         _dot = dot ?? throw new ArgumentNullException(nameof(dot));
         _wheel = wheel ?? throw new ArgumentNullException(nameof(wheel));
 
+        _panel.FocusViewModel = focus;
         _dot.Clicked += OnDotClicked;
         ConfigurePanelInput(() => _panel.IsVisible ? _panel.Bounds : null, () => _panel.IsKeyboardFocusWithin);
         _wheel.ViewModel.PropertyChanged += OnToolChanged;

@@ -13,6 +13,14 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
+  <Grid>
+    <!-- Focus progress arc (PRD 2.1): a thin #9FD0FF ring around the dot during
+         a running or paused session. Drawn in window coordinates (centre 70,70);
+         hit-test off so it never intercepts clicks on the transparent padding. -->
+    <Path x:Name="FocusArc" Stretch="None" Visibility="Collapsed" IsHitTestVisible="False"
+          Stroke="#9FD0FF" StrokeThickness="3"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+
     <!-- The 60 px dot sits centred in a 140 px window so the soft shadow
          (blur 26, depth 10) is not clipped. The transparent padding is
          click-through on a layered window, so only the dot is interactive. -->
@@ -32,4 +40,5 @@
         <!-- 1 px white border at 28% on the outer ring -->
         <Ellipse Stroke="#FFFFFF" StrokeThickness="1" Opacity="0.28" />
     </Grid>
+  </Grid>
 </Window>
